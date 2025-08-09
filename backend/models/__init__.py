@@ -1,3 +1,5 @@
+from flask_sqlalchemy import SQLAlchemy
+db=SQLAlchemy()
 from .users_models import User
 from .donation_request_models import DonationRequest
 from .donation_status_models import DonationStatus

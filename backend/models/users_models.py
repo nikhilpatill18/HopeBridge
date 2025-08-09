@@ -1,8 +1,9 @@
-from app import db
+from models import db
 from datetime import datetime
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     full_name = db.Column(db.String(255))
+    profile_photo=db.Column(db.String(255),nullable=True)
     email = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
     role_id = db.Column(db.Integer, db.ForeignKey('role.id'))

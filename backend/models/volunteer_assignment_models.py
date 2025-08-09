@@ -1,4 +1,4 @@
-from app import db
+from models import db
 from datetime import datetime
 class VolunteerAssignment(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)

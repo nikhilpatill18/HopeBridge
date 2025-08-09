@@ -4,13 +4,16 @@ from flask_migrate import Migrate
 import os
 from dotenv import load_dotenv
 from config import Config
+from routes.auth_routes import auth_user
+from models import db
+from models import Role
 
 
 # Load .env variables if present
 load_dotenv()
 
 # Initialize extensions (without app yet)
-db=SQLAlchemy()
+# db=SQLAlchemy()
 migrate = Migrate()
 
 # Create Flask app
@@ -25,11 +28,21 @@ app.config['SECRET_KEY']='foodonationapp'
 db.init_app(app)
 migrate.init_app(app, db)
 
+# blue print
+
+app.register_blueprint(auth_user,url_prefix='/api/v1/auth')
+
 # Import models after db is initialized to avoid circular import
 import models
+
+# with app.app_context():
+#     role1=Role(id=1,name="Donar")
+#     db.session.add(role1)
+#     db.session.commit()
 
 # For running directly
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 

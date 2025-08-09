@@ -1,4 +1,4 @@
-from app import db
+from models import db
 from datetime import datetime
 class DonationRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
