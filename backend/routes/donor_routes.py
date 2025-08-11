@@ -144,5 +144,3 @@ def reject_request(request_id: int):
         print(e)
         db.session.rollback()
         return jsonify({'message': 'server error'}), 500
-
-
