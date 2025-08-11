@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 from config import Config
 from routes.auth_routes import auth_user
+from routes.donor_routes import donation_requests
 from models import db
 from models import Role
 
@@ -31,6 +32,7 @@ migrate.init_app(app, db)
 # blue print
 
 app.register_blueprint(auth_user,url_prefix='/api/v1/auth')
+app.register_blueprint(donation_requests, url_prefix='/api/v1/requests')
 
 # Import models after db is initialized to avoid circular import
 import models
