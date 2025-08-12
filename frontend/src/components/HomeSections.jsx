@@ -39,20 +39,20 @@ const Home = () => {
           </div>
 
           {/* Stats panel */}
-          <div className="bg-white/70 backdrop-blur-md inline-flex justify-center gap-12 rounded-xl px-12 py-6 shadow-lg text-gray-800 font-semibold text-lg max-w-xl mx-auto">
-            <div className="text-center">
-              <div className="text-2xl font-extrabold">10,000+</div>
-              <div>Meals Shared</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-extrabold">500+</div>
-              <div>Active Volunteers</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-extrabold">1,200+</div>
-              <div>Families Helped</div>
-            </div>
-          </div>
+<div className="bg-white/70 backdrop-blur-md flex flex-wrap justify-center gap-6 sm:gap-12 rounded-xl px-6 sm:px-12 py-6 shadow-lg text-gray-800 font-semibold text-lg w-full max-w-xl mx-auto">
+  <div className="text-center flex-1 min-w-[120px]">
+    <div className="text-2xl font-extrabold">10,000+</div>
+    <div>Meals Shared</div>
+  </div>
+  <div className="text-center flex-1 min-w-[120px]">
+    <div className="text-2xl font-extrabold">500+</div>
+    <div>Active Volunteers</div>
+  </div>
+  <div className="text-center flex-1 min-w-[120px]">
+    <div className="text-2xl font-extrabold">1,200+</div>
+    <div>Families Helped</div>
+  </div>
+</div>
         </div>
       </section>
 
