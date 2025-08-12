@@ -37,7 +37,9 @@ import models
 
 # with app.app_context():
 #     role1=Role(id=1,name="Donar")
-#     db.session.add(role1)
+#     role2=Role(id=2,name="Recevier")
+#     role3=Role(id=3,name="Volunteer")
+#     db.session.add_all([role1,role2,role3])
 #     db.session.commit()
 
 # For running directly
