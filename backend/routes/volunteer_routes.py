@@ -7,6 +7,8 @@ from models.food_item_models import FoodItem
 from models.food_category_models import FoodCategory
 from models.foodimage_models import FoodImage
 from models.location_track_models import LocationTrack
+from routes.auth_routes import authmiddleware
+from datetime import datetime
 
 
 
@@ -15,6 +17,7 @@ volunteer=Blueprint('volunteer',__name__,url_prefix='/api/v1/volunteer')
 
 
 @volunteer.route('/get-requests',methods=['GET'])
+@authmiddleware
 def get_request():
     try:
         user = request.user  
@@ -41,13 +44,14 @@ def get_request():
 
         return jsonify({'message': 'Success', 'data': result})    
     except Exception as e:
-        print(Exception)
+        print(e)
         return jsonify({'message':'server error'}),500
     
 
 
 # runs when the voluntter accept the donation requets
 @volunteer.route('/accept-request/<int:donation_request_id>',methods=['GET'])
+@authmiddleware
 def accept_request(donation_request_id:int):
 
     try:
@@ -91,10 +95,12 @@ def accept_request(donation_request_id:int):
             'message': 'Delivery accepted successfully',
             'assignment_id': assignment.id,
             'pickup': {
+                'location':food_item.location,
                 'lat': food_item.latitude,
                 'lng': food_item.longitude
             },
             'delivery': {
+                'location':donation_req.receiver_location,
                 'lat': donation_req.receiver_latitude,
                 'lng': donation_req.receiver_longitude
             }
@@ -108,10 +114,15 @@ def accept_request(donation_request_id:int):
 
 
 @volunteer.route('/update-status/<int:request_id>',methods=['PUT'])
+@authmiddleware
 def update_status(request_id):
     try:
-        status=request.get_json('status')
+        status=request.get_json('status')['status']
         assignment=VolunteerAssignment.query.get(request_id)
+        if status=='picked_up':
+            assignment.picked_up_at=datetime.utcnow()
+        elif status=='delivered':
+            assignment.delivered_at=datetime.utcnow()
         assignment.status=status
         db.session.commit()
         return jsonify({'message':'status updated success fully'}),200
@@ -121,6 +132,7 @@ def update_status(request_id):
     
 
 @volunteer.route('/updatelocation',methods=['POST'])
+@authmiddleware
 def update_location():
     try:
         lat = request.form.get('latitude')
@@ -161,5 +173,29 @@ def update_location():
     except Exception as e:
         print(e)
         return jsonify({'message':'server error'})
+    
+@volunteer.route('/get-location/<int:volunteer_id>',methods=['GET'])
+@authmiddleware
+def get_location(volunteer_id):
+    try:
+        latest_location = (
+            LocationTrack.query
+            .filter_by(volunteer_id=volunteer_id)
+            .order_by(LocationTrack.timestamp.desc())
+            .first()
+        )
+
+        return jsonify({
+            'message': 'Location updated successfully',
+            'latest_location': {
+                'latitude': latest_location.latitude,
+                'longitude': latest_location.longitude,
+                'timestamp': latest_location.timestamp.isoformat()
+            }
+        }), 200
+    except Exception as e:
+        print(e)
+        return jsonify({'message':'server error'})
+
 
 

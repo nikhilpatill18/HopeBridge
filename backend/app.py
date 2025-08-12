@@ -6,8 +6,10 @@ from dotenv import load_dotenv
 from config import Config
 from routes.auth_routes import auth_user
 from routes.donor_routes import donation_requests
+from routes.volunteer_routes import volunteer
 from models import db
 from models import Role
+from models.food_category_models import FoodCategory
 
 
 # Load .env variables if present
@@ -33,6 +35,7 @@ migrate.init_app(app, db)
 
 app.register_blueprint(auth_user,url_prefix='/api/v1/auth')
 app.register_blueprint(donation_requests, url_prefix='/api/v1/requests')
+app.register_blueprint(volunteer, url_prefix='/api/v1/volunteer')
 
 # Import models after db is initialized to avoid circular import
 import models
@@ -41,7 +44,11 @@ import models
 #     role1=Role(id=1,name="Donar")
 #     role2=Role(id=2,name="Recevier")
 #     role3=Role(id=3,name="Volunteer")
+#     cat1=FoodCategory(id=1,name='cooked')
+#     cat2=FoodCategory(id=2,name='uncooked')
+#     cat3=FoodCategory(id=3,name='processed')
 #     db.session.add_all([role1,role2,role3])
+#     db.session.add_all([cat1,cat2,cat3])
 #     db.session.commit()
 
 # For running directly

@@ -4,11 +4,15 @@ from models.donation_request_models import DonationRequest
 from models.food_item_models import FoodItem
 from models.roles_models import Role
 from routes.auth_routes import authmiddleware
+from models.food_category_models import FoodCategory
+from models.users_models import User
+from models.foodimage_models import FoodImage
 
 
 donation_requests = Blueprint('donation_requests', __name__)
 
 
+# runs when the recevier makes the request
 @donation_requests.route('/', methods=['POST'])
 @authmiddleware
 def create_request():
@@ -89,6 +93,8 @@ def create_request():
         return jsonify({'message': 'server error'}), 500
 
 
+
+# fetch the request which made by receiver or donar gets
 @donation_requests.route('/', methods=['GET'])
 @authmiddleware
 def get_my_requests():
@@ -131,6 +137,8 @@ def get_my_requests():
         return jsonify({'message': 'server error'}), 500
 
 
+
+# runs when the donor accept the incoming request
 @donation_requests.route('/<int:request_id>/accept', methods=['PUT'])
 @authmiddleware
 def accept_request(request_id: int):
@@ -158,6 +166,8 @@ def accept_request(request_id: int):
         return jsonify({'message': 'server error'}), 500
 
 
+
+# runs when the donor rejest the upcoming donation
 @donation_requests.route('/<int:request_id>/reject', methods=['PUT'])
 @authmiddleware
 def reject_request(request_id: int):
@@ -185,6 +195,34 @@ def reject_request(request_id: int):
         return jsonify({'message': 'server error'}), 500
 
 
+
+
+# get listing of all the food
+@donation_requests.route('/donations/get',methods=['GET'])
+@authmiddleware
+def get_all_donation():
+    try:
+        food_datas=FoodItem.query.all()
+        result=[]
+        for food_data in food_datas:
+            donar=User.query.filter_by(id=food_data.donor_id).first()
+            category=FoodCategory.query.filter_by(id=food_data.category_id).first()
+            images=FoodImage.query.filter_by(food_id=food_data.id).all()
+            result.append({
+                'title':food_data.title,
+                'description':food_data.description,
+                'quantity':food_data.quantity,
+                'location':food_data.location,
+                'category':category.name,
+                'status':food_data.status,
+                'donar_name':donar.full_name,
+                'donar_email':donar.email,
+                'images':[img.image_url for img in images]
+            })
+        return jsonify({'messgae':'success','data':result})        
+    except Exception as e:
+        print(e)
+
 # ===== DONATION (FOOD ITEM) ROUTES =====
 
 @donation_requests.route('/donations', methods=['POST'])
@@ -196,12 +234,13 @@ def create_donation():
         # Prefer form-data, fallback to JSON if not present
         form = request.form or {}
         json_payload = request.get_json(silent=True) or {}
+        print(form)
         
         def get_value(key):
             return form.get(key) if key in form else json_payload.get(key)
         
         # Validate required fields
-        required_fields = ['title', 'description', 'quantity', 'location', 'category_id']
+        required_fields = ['title', 'description', 'quantity', 'location', 'category']
         for field in required_fields:
             if not get_value(field):
                 return jsonify({'message': f'{field} is required'}), 400
@@ -212,8 +251,12 @@ def create_donation():
         except (TypeError, ValueError):
             return jsonify({'message': 'quantity must be an integer'}), 400
         try:
-            category_id_val = int(get_value('category_id'))
-        except (TypeError, ValueError):
+            category=FoodCategory.query.filter_by(name=get_value('category')).first()
+            print(category)
+            category_id_val = int(category.id)
+            print(category_id_val)
+        except (TypeError, ValueError) as e:
+            print(e)
             return jsonify({'message': 'category_id must be an integer'}), 400
         
         latitude_raw = get_value('latitude')
@@ -236,7 +279,8 @@ def create_donation():
             quantity=quantity_val,
             location=get_value('location'),
             latitude=latitude_val,
-            longitude=longitude_val
+            longitude=longitude_val,
+            status='active'
         )
         
         db.session.add(food_item)
@@ -256,7 +300,7 @@ def create_donation():
                 'longitude': food_item.longitude,
                 'created_at': food_item.created_at
             }
-        }), 201
+        }), 200
         
     except Exception as e:
         print(e)

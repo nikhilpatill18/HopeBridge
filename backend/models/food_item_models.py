@@ -10,4 +10,5 @@ class FoodItem(db.Model):
     location = db.Column(db.String(255))
     latitude = db.Column(db.Float)
     longitude = db.Column(db.Float)
+    status=db.Column(db.String(255),nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
