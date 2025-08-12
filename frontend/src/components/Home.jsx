@@ -11,6 +11,7 @@ function Home() {
       {/* Home */}
       <HomeSections />
 
+      {/* Footer */}
       <FooterSection />
     </div>
   );
