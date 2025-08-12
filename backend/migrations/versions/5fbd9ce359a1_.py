@@ -1,8 +1,8 @@
-"""intial database
+"""empty message
 
-Revision ID: 8ac064f5f186
+Revision ID: 5fbd9ce359a1
 Revises: 
-Create Date: 2025-08-09 19:47:51.621904
+Create Date: 2025-08-12 11:46:35.371140
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '8ac064f5f186'
+revision = '5fbd9ce359a1'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -31,6 +31,7 @@ def upgrade():
     op.create_table('user',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('full_name', sa.String(length=255), nullable=True),
+    sa.Column('profile_photo', sa.String(length=255), nullable=True),
     sa.Column('email', sa.String(length=255), nullable=True),
     sa.Column('password', sa.String(length=255), nullable=True),
     sa.Column('role_id', sa.Integer(), nullable=True),
@@ -70,7 +71,10 @@ def upgrade():
     sa.Column('food_id', sa.Integer(), nullable=True),
     sa.Column('receiver_id', sa.Integer(), nullable=True),
     sa.Column('request_time', sa.DateTime(), nullable=True),
-    sa.Column('is_accepted', sa.Boolean(), nullable=True),
+    sa.Column('status', sa.Enum('pending', 'accepted', 'assigned', 'completed', 'cancelled', name='donation_request_status'), nullable=True),
+    sa.Column('receiver_location', sa.String(length=255), nullable=True),
+    sa.Column('receiver_latitude', sa.Float(), nullable=True),
+    sa.Column('receiver_longitude', sa.Float(), nullable=True),
     sa.ForeignKeyConstraint(['food_id'], ['food_item.id'], ),
     sa.ForeignKeyConstraint(['receiver_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
@@ -92,13 +96,18 @@ def upgrade():
     )
     op.create_table('volunteer_assignment',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('food_id', sa.Integer(), nullable=True),
-    sa.Column('volunteer_id', sa.Integer(), nullable=True),
+    sa.Column('donation_request_id', sa.Integer(), nullable=False),
+    sa.Column('volunteer_id', sa.Integer(), nullable=False),
     sa.Column('assigned_at', sa.DateTime(), nullable=True),
+    sa.Column('picked_up_at', sa.DateTime(), nullable=True),
     sa.Column('delivered_at', sa.DateTime(), nullable=True),
-    sa.Column('delivery_otp', sa.String(length=10), nullable=True),
+    sa.Column('pickup_latitude', sa.Float(), nullable=True),
+    sa.Column('pickup_longitude', sa.Float(), nullable=True),
+    sa.Column('delivery_latitude', sa.Float(), nullable=True),
+    sa.Column('delivery_longitude', sa.Float(), nullable=True),
     sa.Column('confirmation_photo_url', sa.String(), nullable=True),
-    sa.ForeignKeyConstraint(['food_id'], ['food_item.id'], ),
+    sa.Column('status', sa.Enum('accepted', 'picked_up', 'on_the_way', 'delivered', 'cancelled', name='volunteer_assignment_status'), nullable=False),
+    sa.ForeignKeyConstraint(['donation_request_id'], ['donation_request.id'], ),
     sa.ForeignKeyConstraint(['volunteer_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
