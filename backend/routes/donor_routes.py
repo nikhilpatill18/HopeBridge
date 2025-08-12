@@ -14,11 +14,33 @@ donation_requests = Blueprint('donation_requests', __name__)
 def create_request():
     try:
         user = request.user
+        # Prefer form-data, fallback to JSON
+        form = request.form or {}
         payload = request.get_json(silent=True) or {}
-        food_id = payload.get('food_id') or request.form.get('food_id')
 
-        if not food_id:
+        def get_value(key):
+            return form.get(key) if key in form else payload.get(key)
+
+        food_id_raw = get_value('food_id')
+        if not food_id_raw:
             return jsonify({'message': 'food_id is required'}), 400
+        try:
+            food_id = int(food_id_raw)
+        except (TypeError, ValueError):
+            return jsonify({'message': 'food_id must be an integer'}), 400
+
+        # Optional receiver location fields
+        receiver_location = get_value('receiver_location')
+        receiver_lat_raw = get_value('receiver_latitude')
+        receiver_lng_raw = get_value('receiver_longitude')
+        try:
+            receiver_latitude = float(receiver_lat_raw) if receiver_lat_raw not in (None, '') else None
+        except (TypeError, ValueError):
+            return jsonify({'message': 'receiver_latitude must be a float'}), 400
+        try:
+            receiver_longitude = float(receiver_lng_raw) if receiver_lng_raw not in (None, '') else None
+        except (TypeError, ValueError):
+            return jsonify({'message': 'receiver_longitude must be a float'}), 400
 
         food_item = FoodItem.query.filter_by(id=food_id).first()
         if not food_item:
@@ -28,12 +50,23 @@ def create_request():
         if food_item.donor_id == user.id:
             return jsonify({'message': 'You cannot request your own donation'}), 400
 
-        # Prevent duplicate requests for same food by the same receiver
-        existing = DonationRequest.query.filter_by(food_id=food_item.id, receiver_id=user.id).first()
+        # Prevent duplicate requests for same food by the same receiver (ignore cancelled)
+        existing = (
+            DonationRequest.query
+            .filter_by(food_id=food_item.id, receiver_id=user.id)
+            .filter(DonationRequest.status != 'cancelled')
+            .first()
+        )
         if existing:
             return jsonify({'message': 'Request already exists'}), 409
 
-        donation_request = DonationRequest(food_id=food_item.id, receiver_id=user.id)
+        donation_request = DonationRequest(
+            food_id=food_item.id,
+            receiver_id=user.id,
+            receiver_location=receiver_location,
+            receiver_latitude=receiver_latitude,
+            receiver_longitude=receiver_longitude
+        )
         db.session.add(donation_request)
         db.session.commit()
 
@@ -43,8 +76,11 @@ def create_request():
                 'id': donation_request.id,
                 'food_id': donation_request.food_id,
                 'receiver_id': donation_request.receiver_id,
-                'is_accepted': donation_request.is_accepted,
-                'request_time': donation_request.request_time
+                'status': donation_request.status,
+                'request_time': donation_request.request_time,
+                'receiver_location': donation_request.receiver_location,
+                'receiver_latitude': donation_request.receiver_latitude,
+                'receiver_longitude': donation_request.receiver_longitude
             }
         }), 201
     except Exception as e:
@@ -80,8 +116,11 @@ def get_my_requests():
                 'id': r.id,
                 'food_id': r.food_id,
                 'receiver_id': r.receiver_id,
-                'is_accepted': r.is_accepted,
+                'status': r.status,
                 'request_time': r.request_time,
+                'receiver_location': r.receiver_location,
+                'receiver_latitude': r.receiver_latitude,
+                'receiver_longitude': r.receiver_longitude,
             }
             for r in requests_qs
         ]
@@ -109,7 +148,7 @@ def accept_request(request_id: int):
         if food_item.donor_id != user.id:
             return jsonify({'message': 'Forbidden'}), 403
 
-        donation_request.is_accepted = True
+        donation_request.status = 'accepted'
         db.session.commit()
 
         return jsonify({'message': 'Request accepted'}), 200
@@ -136,7 +175,7 @@ def reject_request(request_id: int):
         if food_item.donor_id != user.id:
             return jsonify({'message': 'Forbidden'}), 403
 
-        db.session.delete(donation_request)
+        donation_request.status = 'cancelled'
         db.session.commit()
 
         return jsonify({'message': 'Request rejected'}), 200

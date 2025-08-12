@@ -37,10 +37,12 @@ app.register_blueprint(donation_requests, url_prefix='/api/v1/requests')
 # Import models after db is initialized to avoid circular import
 import models
 
-# with app.app_context():
-#     role1=Role(id=1,name="Donar")
-#     db.session.add(role1)
-#     db.session.commit()
+#with app.app_context():
+   #  role1=Role(id=1,name="Donar")
+   #  role2=Role(id=2,name="Volunteer")
+   #  role3=Role(id=3,name="Recevier")
+   #  db.session.add_all([  role3])
+   #  db.session.commit()
 
 # For running directly
 if __name__ == "__main__":
