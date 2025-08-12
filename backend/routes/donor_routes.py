@@ -200,22 +200,18 @@ def create_donation():
         def get_value(key):
             return form.get(key) if key in form else json_payload.get(key)
         
-        # Validate required fields
-        required_fields = ['title', 'description', 'quantity', 'location', 'category_id']
+        # Validate required fields (category_name instead of category_id)
+        required_fields = ['title', 'description', 'quantity', 'location', 'category_name']
         for field in required_fields:
             if not get_value(field):
                 return jsonify({'message': f'{field} is required'}), 400
-        
+
         # Type conversions
         try:
             quantity_val = int(get_value('quantity'))
         except (TypeError, ValueError):
             return jsonify({'message': 'quantity must be an integer'}), 400
-        try:
-            category_id_val = int(get_value('category_id'))
-        except (TypeError, ValueError):
-            return jsonify({'message': 'category_id must be an integer'}), 400
-        
+
         latitude_raw = get_value('latitude')
         longitude_raw = get_value('longitude')
         try:
@@ -226,7 +222,15 @@ def create_donation():
             longitude_val = float(longitude_raw) if longitude_raw not in (None, '') else None
         except (TypeError, ValueError):
             return jsonify({'message': 'longitude must be a float'}), 400
-        
+
+        # Get category_id from category_name
+        from models.food_category_models import FoodCategory
+        category_name = get_value('category_name')
+        category = FoodCategory.query.filter_by(name=category_name).first()
+        if not category:
+            return jsonify({'message': f'Category "{category_name}" not found'}), 400
+        category_id_val = category.id
+
         # Create new food item
         food_item = FoodItem(
             donor_id=user.id,
@@ -238,10 +242,10 @@ def create_donation():
             latitude=latitude_val,
             longitude=longitude_val
         )
-        
+
         db.session.add(food_item)
         db.session.commit()
-        
+
         return jsonify({
             'message': 'Donation created successfully',
             'data': {
