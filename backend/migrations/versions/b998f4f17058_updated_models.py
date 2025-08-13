@@ -1,8 +1,8 @@
-"""empty message
+"""updated models
 
-Revision ID: 5fbd9ce359a1
+Revision ID: b998f4f17058
 Revises: 
-Create Date: 2025-08-12 11:46:35.371140
+Create Date: 2025-08-12 19:58:28.085253
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '5fbd9ce359a1'
+revision = 'b998f4f17058'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -52,6 +52,7 @@ def upgrade():
     sa.Column('location', sa.String(length=255), nullable=True),
     sa.Column('latitude', sa.Float(), nullable=True),
     sa.Column('longitude', sa.Float(), nullable=True),
+    sa.Column('status', sa.String(length=255), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['category_id'], ['food_category.id'], ),
     sa.ForeignKeyConstraint(['donor_id'], ['user.id'], ),
