@@ -60,7 +60,7 @@ def signup():
         db.session.flush()
         if not user:
             return jsonify({'message':'Server error not able to create the user'}),500
-        accessToken=jwt.encode({'user_id':user.id,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)
+        accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)
 },current_app.config['SECRET_KEY'],algorithm='HS256')
         response=make_response(jsonify({'message':'User created successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email}}),200)
         response.set_cookie('accessToken',accessToken,httponly=True,secure=False)
@@ -82,7 +82,8 @@ def login():
         checkPass=check_password_hash(user.password,password)
         if not checkPass:
             return jsonify({'message':'Unauthorized request'}),401
-        accessToken=jwt.encode({'user_id':user.id,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)},
+        role=Role.query.get(user.role_id).name
+        accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)},
         current_app.config['SECRET_KEY'],
         algorithm='HS256')
         user.last_login=datetime.datetime.utcnow()

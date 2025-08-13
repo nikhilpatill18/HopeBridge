@@ -7,6 +7,7 @@ from config import Config
 from routes.auth_routes import auth_user
 from models import db
 from models import Role
+from flask_cors import CORS
 
 
 # Load .env variables if present
@@ -27,6 +28,7 @@ app.config['SECRET_KEY']='foodonationapp'
 # Initialize extensions with app
 db.init_app(app)
 migrate.init_app(app, db)
+CORS(app)
 
 # blue print
 
