@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Navbar from "./Navbar";  // Import Navbar component
+import Navbar from "../components/Navbar";  // Import Navbar component
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
