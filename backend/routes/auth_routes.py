@@ -18,7 +18,7 @@ auth_user=Blueprint('auth_user',__name__,url_prefix='/api/v1/auth')
 def authmiddleware(f):
     @wraps(f)
     def decorated_function(*args,**kwargs):
-        token=request.cookies.get('accessToken')
+        token=request.headers.get('Authorization','').replace('Bearer ','')
         if not token:
             return jsonify({'message':'Unauthorized user'}),401
         try:
@@ -62,7 +62,7 @@ def signup():
             return jsonify({'message':'Server error not able to create the user'}),500
         accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)
 },current_app.config['SECRET_KEY'],algorithm='HS256')
-        response=make_response(jsonify({'message':'User created successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email}}),200)
+        response=make_response(jsonify({'message':'User created successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email},'cookies':accessToken}),200)
         response.set_cookie('accessToken',accessToken,httponly=True,secure=False)
         db.session.commit()
         return response
@@ -88,8 +88,8 @@ def login():
         algorithm='HS256')
         user.last_login=datetime.datetime.utcnow()
         db.session.commit()
-        response=make_response(jsonify({"message":'login successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email}}),200)
-        response.set_cookie('accessToken',accessToken,httponly=True,secure=False)
+        response=make_response(jsonify({"message":'login successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email},'cookies':accessToken}),200)
+        response.set_cookie('accessToken',accessToken,httponly=False,secure=True)
         return response
     except Exception as e:
         print(e)
@@ -120,3 +120,26 @@ def update_profile():
     except Exception as e:
         print(e)
         return jsonify({'message':'server error'}),500
+    
+
+@auth_user.route('/me', methods=['GET'])
+def me():
+    token=request.headers.get('Authorization','').replace('Bearer ','')
+    print(token)
+    if not token:
+        return jsonify({'message': 'No token found'}), 401
+
+    try:
+        decoded = jwt.decode(
+            token,
+            current_app.config['SECRET_KEY'],
+            algorithms=['HS256']
+        )
+        return jsonify({
+            'user_id': decoded['user_id'],
+            'role': decoded['role']
+        }), 200
+    except jwt.ExpiredSignatureError:
+        return jsonify({'message': 'Token expired'}), 401
+    except jwt.InvalidTokenError:
+        return jsonify({'message': 'Invalid token'}), 401

@@ -42,16 +42,17 @@ app.register_blueprint(volunteer, url_prefix='/api/v1/volunteer')
 # Import models after db is initialized to avoid circular import
 import models
 
-# with app.app_context():
-#     role1=Role(id=1,name="Donar")
-#     role2=Role(id=2,name="Recevier")
-#     role3=Role(id=3,name="Volunteer")
-#     cat1=FoodCategory(id=1,name='cooked')
-#     cat2=FoodCategory(id=2,name='uncooked')
-#     cat3=FoodCategory(id=3,name='processed')
-#     db.session.add_all([role1,role2,role3])
-#     db.session.add_all([cat1,cat2,cat3])
-#     db.session.commit()
+with app.app_context():
+    # db.session.query(models.roles_models.Role).delete()
+    # role1=Role(id=1,name="Donor")
+    # role2=Role(id=2,name="Receiver")
+    # role3=Role(id=3,name="Volunteer")
+    # cat1=FoodCategory(id=1,name='cooked')
+    # cat2=FoodCategory(id=2,name='uncooked')
+    # cat3=FoodCategory(id=3,name='processed')
+    # db.session.add_all([role1,role2,role3])
+    # db.session.add_all([cat1,cat2,cat3])
+    db.session.commit()
 
 # For running directly
 if __name__ == "__main__":
