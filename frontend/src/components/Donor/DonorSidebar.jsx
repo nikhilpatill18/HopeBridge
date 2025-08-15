@@ -45,7 +45,7 @@ export default function DonorSidebar({ isOpen, onClose }) {
               </Link>
               <nav className="flex flex-col gap-5 text-lg font-semibold text-gray-800">
                 <Link
-                  to="/dashboard"
+                  to="/donor-dashboard"
                   onClick={onClose}
                   className="hover:text-green-600 flex items-center gap-3"
                 >
@@ -61,7 +61,7 @@ export default function DonorSidebar({ isOpen, onClose }) {
                   <span>Add Donation</span>
                 </Link>
                 <Link
-                  to="/profile"
+                  to="/donor-profile"
                   onClick={onClose}
                   className="hover:text-green-600 flex items-center gap-3"
                 >
