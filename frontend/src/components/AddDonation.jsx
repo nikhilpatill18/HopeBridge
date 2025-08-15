@@ -4,6 +4,7 @@ import {
     HiHome, HiPlusCircle, HiInformationCircle, HiPhone, HiCog, HiLogout, HiMenu,
 } from "react-icons/hi";
 import { motion } from "framer-motion";
+import DonarSidebar from "./DonarSidebar";
 
 
 
@@ -141,7 +142,7 @@ export default function DonationFormPage() {
     return (
         <div className="flex min-h-screen bg-gray-50">
             {/* Sidebar with toggle */}
-            <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+            <DonarSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
             <main className="flex-1 flex flex-col">
                 {/* TopNav only visible on mobile */}

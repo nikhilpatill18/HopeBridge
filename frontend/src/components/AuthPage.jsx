@@ -1,8 +1,53 @@
 import React, { useState } from "react";
 import Navbar from "./Navbar";  // Import Navbar component
+import axios from 'axios'
+import { useNavigate } from "react-router-dom";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
+  const navigate =useNavigate()
+
+  const [formdata,setFormdata]=useState({email:'',password:'',fullName:'',role:''})
+
+  // handles the login functionality
+  const handleLogin=async(e)=>{
+    e.preventDefault()
+    try {
+      const formData=new FormData()
+      formData.append('email',formdata.email)
+      formData.append('password',formdata.password)
+      const response=await axios.post('http://127.0.0.1:5000/api/v1/auth/login',formData)
+      if(response.status==200){
+        localStorage.setItem('accessToken',response.data.cookies)
+        navigate('/dashboard')
+      }
+    } catch (error) {
+      console.log(error);
+      
+      
+    }
+
+  }
+  const handleSignup=async(e)=>{
+    e.preventDefault()
+    try {
+      const formData=new FormData()
+      formData.append('email',formdata.email)
+      formData.append('password',formdata.password)
+      formData.append('role',formdata.role)
+      formData.append('full_name',formdata.fullName)
+      const response=await  axios.post('http://127.0.0.1:5000/api/v1/auth/signup',formData)
+      if(response.status==200){
+        localStorage.setItem('accessToken',response.data.cookies)
+        navigate('/dashboard')
+      }
+      
+    } catch (error) {
+      console.log("error");
+      
+      
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
@@ -35,6 +80,7 @@ export default function AuthPage() {
                 type="text"
                 required
                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+                onChange={(e)=>setFormdata({...formdata,fullName:e.target.value})}
               />
             </div>
           )}
@@ -53,6 +99,7 @@ export default function AuthPage() {
               type="email"
               required
               className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+              onChange={(e)=>setFormdata({...formdata,'email':e.target.value})}
             />
           </div>
 
@@ -70,28 +117,9 @@ export default function AuthPage() {
               type="password"
               required
               className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+              onChange={(e)=>setFormdata({...formdata,'password':e.target.value})}
             />
           </div>
-
-          {/* CONFIRM PASSWORD */}
-          {!isLogin && (
-            <div>
-              <label
-                htmlFor="confirm_password"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Confirm Password
-              </label>
-              <input
-                id="confirm_password"
-                name="confirm_password"
-                type="password"
-                required
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
-              />
-            </div>
-          )}
-
           {/* ROLE DROPDOWN — only in Sign Up */}
           {!isLogin && (
             <div>
@@ -106,12 +134,12 @@ export default function AuthPage() {
                 name="role"
                 required
                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-green-500 focus:border-green-500"
+                onChange={(e)=>setFormdata({...formdata,role:e.target.value})}
               >
                 <option value="">Choose a role</option>
-                <option value="donor">Donor</option>
-                <option value="receiver">Receiver</option>
-                <option value="volunteer">Volunteer</option>
-                <option value="admin">Admin</option>
+                <option value="Donor">Donor</option>
+                <option value="Receiver">Receiver</option>
+                <option value="Volunteer">Volunteer</option>
               </select>
             </div>
           )}
@@ -120,6 +148,7 @@ export default function AuthPage() {
           <button
             type="submit"
             className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-full font-bold shadow-lg transition"
+            onClick={isLogin?handleLogin:handleSignup }
           >
             {isLogin ? "Login" : "Sign Up"}
           </button>
