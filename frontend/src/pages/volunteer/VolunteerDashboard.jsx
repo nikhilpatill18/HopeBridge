@@ -1,0 +1,178 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import VolunteerSidebar from "../../components/volunteer/VolunteerSidebar";
+import VolunteerTopNav from "../../components/volunteer/VolunteerTopNav";
+import VolunteerDonationGrid from "./VolunteerDonationGrid";
+import VolunteerResponseModal from "./VolunteerResponseModal";
+
+const dashboardCards = [
+  { key: "active", label: "Active Donations", icon: "🚚" },
+  { key: "past", label: "Past Deliveries", icon: "📜" },
+  { key: "achievements", label: "Achievements", icon: "🏅" },
+];
+
+export default function VolunteerDashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [selectedSection, setSelectedSection] = useState("active");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedDelivery, setSelectedDelivery] = useState(null);
+  const [selectedAction, setSelectedAction] = useState(null);
+
+  // Notifications state
+  const [notifications, setNotifications] = useState([
+    { id: 1, message: "New donation: Bread available", read: false },
+    { id: 2, message: "Reminder: Delivery scheduled tomorrow", read: false },
+  ]);
+
+  // Sample deliveries
+  const [deliveries, setDeliveries] = useState([
+    {
+      id: 1,
+      foodType: "Bread",
+      description: "Freshly baked bread for community breakfast program.",
+      quantity: "5 loaves",
+      status: "active",
+      createdAt: "2025-08-10",
+    },
+    {
+      id: 2,
+      foodType: "Rice",
+      description: "High-quality rice to be distributed to local shelters.",
+      quantity: "10 kgs",
+      status: "active",
+      createdAt: "2025-08-08",
+    },
+    {
+      id: 3,
+      foodType: "Milk",
+      description: "Fresh milk for orphanage children’s daily nutrition.",
+      quantity: "2 litres",
+      status: "accepted",
+      createdAt: "2025-08-01",
+    },
+  ]);
+
+  // Handle Accept/Reject button click
+  const handleVolunteerAction = (delivery, action) => {
+    setSelectedDelivery(delivery);
+    setSelectedAction(action);
+    setModalOpen(true);
+  };
+
+  // Confirm accept/reject and update delivery status
+  const handleConfirmAction = () => {
+    setDeliveries((prev) =>
+      prev.map((d) =>
+        d.id === selectedDelivery.id
+          ? { ...d, status: selectedAction === "accept" ? "accepted" : "rejected" }
+          : d
+      )
+    );
+    setModalOpen(false);
+    setSelectedDelivery(null);
+    setSelectedAction(null);
+  };
+
+  // Mark notification as read
+  const handleMarkNotificationRead = (id) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
+
+  // Render dashboard content based on selected section
+  const renderSection = () => {
+    if (selectedSection === "active") {
+      const activeDeliveries = deliveries.filter((d) => d.status === "active");
+      if (activeDeliveries.length === 0)
+        return <p className="text-center text-gray-500">No active deliveries available.</p>;
+
+      return (
+        <VolunteerDonationGrid
+          donations={activeDeliveries}
+          isVolunteer
+          onVolunteerAction={handleVolunteerAction}
+        />
+      );
+    } else if (selectedSection === "past") {
+      const pastDeliveries = deliveries.filter(
+        (d) => d.status === "accepted" || d.status === "rejected"
+      );
+      if (pastDeliveries.length === 0)
+        return <p className="text-center text-gray-500">No past deliveries available.</p>;
+
+      return <VolunteerDonationGrid donations={pastDeliveries} />;
+    } else if (selectedSection === "achievements") {
+      return (
+        <div className="flex flex-wrap gap-4">
+          <div className="bg-yellow-100 rounded-lg p-4 shadow w-24 flex flex-col items-center">
+            <span className="text-2xl">🚚</span>
+            <p className="mt-2 font-semibold text-yellow-700 text-center text-xs">Delivery Star</p>
+          </div>
+          <div className="bg-yellow-100 rounded-lg p-4 shadow w-24 flex flex-col items-center">
+            <span className="text-2xl">🌟</span>
+            <p className="mt-2 font-semibold text-yellow-700 text-center text-xs">Community Hero</p>
+          </div>
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex bg-green-50">
+      <VolunteerSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      <div className="flex-1 flex flex-col">
+        <div className="md:ml-72 mt-4 mb-2">
+          <VolunteerTopNav
+            onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+            notifications={notifications}
+            onMarkRead={handleMarkNotificationRead}
+          />
+        </div>
+
+        <main className="flex-1 p-8 overflow-y-auto md:ml-64 pt-4">
+          <div className="flex flex-wrap gap-4 pb-4 sm:gap-6">
+            {dashboardCards.map(({ key, label, icon }) => (
+              <motion.button
+                key={key}
+                onClick={() => setSelectedSection(key)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+                className={`flex items-center gap-4 px-4 py-3 rounded-2xl shadow font-semibold transition bg-white/80 backdrop-blur text-gray-800 hover:shadow-lg hover:bg-green-50 flex-1 min-w-[150px] ${
+                  selectedSection === key
+                    ? "border-2 border-green-500 ring-2 ring-green-200"
+                    : "border border-gray-300"
+                }`}
+              >
+                <span className="text-xl md:text-2xl">{icon}</span>
+                <span className="text-sm md:text-lg">{label}</span>
+              </motion.button>
+            ))}
+          </div>
+
+          <motion.section
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="mt-2 rounded-2xl shadow-lg border border-gray-200 bg-white/70 backdrop-blur-md p-6"
+          >
+            <h2 className="text-xl sm:text-2xl font-bold text-green-700 mb-6">
+              {dashboardCards.find((c) => c.key === selectedSection)?.label}
+            </h2>
+
+            {renderSection()}
+          </motion.section>
+        </main>
+
+        <VolunteerResponseModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          delivery={selectedDelivery}
+          action={selectedAction}
+          onConfirm={handleConfirmAction}
+        />
+      </div>
+    </div>
+  );
+}
