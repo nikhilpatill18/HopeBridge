@@ -42,7 +42,7 @@ app.register_blueprint(volunteer, url_prefix='/api/v1/volunteer')
 # Import models after db is initialized to avoid circular import
 import models
 
-with app.app_context():
+with app.app_context(): 
     # db.session.query(models.roles_models.Role).delete()
     # role1=Role(id=1,name="Donor")
     # role2=Role(id=2,name="Receiver")

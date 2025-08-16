@@ -110,17 +110,152 @@ def logout():
 
 
 
-@auth_user.route('/updateprofile')
+@auth_user.route('/updateprofile', methods=['PUT'])
 @authmiddleware
 def update_profile():
+    """Update user profile"""
     try:
-        user=request.user
+        user = request.user
         
-        pass
+        # Get data from request
+        data = request.get_json()
+        
+        # Update allowed fields
+        if 'full_name' in data:
+            user.full_name = data['full_name']
+        if 'email' in data:
+            # Check if email is already taken by another user
+            existing_user = User.query.filter_by(email=data['email']).first()
+            if existing_user and existing_user.id != user.id:
+                return jsonify({'message': 'Email already exists'}), 400
+            user.email = data['email']
+        
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Profile updated successfully',
+            'data': {
+                'id': user.id,
+                'full_name': user.full_name,
+                'email': user.email,
+                'profile_photo': user.profile_photo,
+                'join_date': user.join_date,
+                'last_login': user.last_login,
+                'is_verified': user.is_verified
+            }
+        }), 200
+        
     except Exception as e:
         print(e)
-        return jsonify({'message':'server error'}),500
-    
+        db.session.rollback()
+        return jsonify({'message': 'server error'}), 500
+
+
+@auth_user.route('/profile', methods=['GET'])
+@authmiddleware
+def get_profile():
+    """Get current user's profile data"""
+    try:
+        user = request.user
+        role = Role.query.get(user.role_id)
+        
+        return jsonify({
+            'message': 'Profile retrieved successfully',
+            'data': {
+                'id': user.id,
+                'full_name': user.full_name,
+                'email': user.email,
+                'profile_photo': user.profile_photo,
+                'role': role.name if role else None,
+                'join_date': user.join_date,
+                'last_login': user.last_login,
+                'is_verified': user.is_verified
+            }
+        }), 200
+    except Exception as e:
+        print(e)
+        return jsonify({'message': 'server error'}), 500
+
+
+@auth_user.route('/stats', methods=['GET'])
+@authmiddleware
+def get_user_stats():
+    """Get user statistics including donation count"""
+    try:
+        user = request.user
+        role = Role.query.get(user.role_id)
+        role_name = role.name if role else None
+        
+        print(f"Getting stats for user {user.id} with role {role_name}")
+        
+        # Get donation statistics based on user role
+        if role_name == 'Donor':
+            # For donors: count their donations
+            from models.food_item_models import FoodItem
+            
+            # Get all donations by this donor
+            all_donations = FoodItem.query.filter_by(donor_id=user.id).all()
+            total_donations = len(all_donations)
+            
+            print(f"Found {total_donations} total donations for user {user.id}")
+            
+            # Count active donations (status is 'active' or None)
+            active_donations = FoodItem.query.filter(
+                FoodItem.donor_id == user.id,
+                (FoodItem.status == 'active') | (FoodItem.status.is_(None))
+            ).count()
+            
+            # Count past donations (status is not 'active' and not None)
+            past_donations = FoodItem.query.filter(
+                FoodItem.donor_id == user.id,
+                FoodItem.status != 'active',
+                FoodItem.status.isnot(None)
+            ).count()
+            # Debug: print all donations
+            for donation in all_donations:
+                print(f"Donation ID: {donation.id}, Title: {donation.title}, Status: {donation.status}")
+            
+        elif role_name == 'Receiver':
+            # For receivers: count their requests
+            from models.donation_request_models import DonationRequest
+            
+            # Get all requests by this receiver
+            all_requests = DonationRequest.query.filter_by(receiver_id=user.id).all()
+            total_donations = len(all_requests)
+            
+            # Count pending requests
+            active_donations = DonationRequest.query.filter_by(
+                receiver_id=user.id, 
+                status='pending'
+            ).count()
+            
+            # Count non-pending requests
+            past_donations = DonationRequest.query.filter(
+                DonationRequest.receiver_id == user.id,
+                DonationRequest.status != 'pending'
+            ).count()
+            
+
+            
+        else:
+            total_donations = 0
+            active_donations = 0
+            past_donations = 0
+            print(f"Unknown role {role_name} - setting all stats to 0")
+        
+        return jsonify({
+            'message': 'User statistics retrieved successfully',
+            'data': {
+                'total_donations': total_donations,
+                'active_donations': active_donations,
+                'past_donations': past_donations,
+                'role': role_name
+            }
+        }), 200
+    except Exception as e:
+        print(f"Error in get_user_stats: {e}")
+        return jsonify({'message': 'server error'}), 500
+
 
 @auth_user.route('/me', methods=['GET'])
 def me():
@@ -143,3 +278,34 @@ def me():
         return jsonify({'message': 'Token expired'}), 401
     except jwt.InvalidTokenError:
         return jsonify({'message': 'Invalid token'}), 401
+
+
+@auth_user.route('/debug-donations', methods=['GET'])
+@authmiddleware
+def debug_donations():
+    """Debug route to check donations in database"""
+    try:
+        user = request.user
+        from models.food_item_models import FoodItem
+        
+        # Get all donations for this user
+        donations = FoodItem.query.filter_by(donor_id=user.id).all()
+        
+        donation_data = []
+        for donation in donations:
+            donation_data.append({
+                'id': donation.id,
+                'title': donation.title,
+                'status': donation.status,
+                'created_at': donation.created_at.isoformat() if donation.created_at else None
+            })
+        
+        return jsonify({
+            'message': 'Debug donations data',
+            'user_id': user.id,
+            'total_donations': len(donations),
+            'donations': donation_data
+        }), 200
+    except Exception as e:
+        print(f"Error in debug_donations: {e}")
+        return jsonify({'message': 'server error'}), 500
