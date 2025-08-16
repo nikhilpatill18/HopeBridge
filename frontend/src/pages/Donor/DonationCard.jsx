@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 
-export default function DonationCard({ title, quantity, description, status, date, receiver, onUpdate, onDelete }) {
+export default function DonationCard({ title, quantity, description, status, date, receiver, onUpdate, onDelete, showUpdate = true }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef();
 
@@ -22,6 +22,8 @@ export default function DonationCard({ title, quantity, description, status, dat
   }, []);
 
   const isActive = status?.toLowerCase() === "active";
+  // Show menu for active donations (can update/delete) or when showUpdate is false (past donations - can only delete)
+  const shouldShowMenu = isActive || !showUpdate;
 
   return (
     <div className="bg-gradient-to-br from-white to-gray-50 rounded-xl p-4 flex flex-col gap-3 shadow-md hover:shadow-lg relative">
@@ -29,12 +31,14 @@ export default function DonationCard({ title, quantity, description, status, dat
         <h3 className="text-lg font-semibold text-green-800 leading-snug">{title}</h3>
         <div className="flex items-center gap-2 relative" ref={menuRef}>
           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusStyles(status)}`}>{status}</span>
-          {isActive && (
+          {shouldShowMenu && (
             <>
               <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Options" className="text-gray-500 hover:text-gray-700 focus:outline-none ml-2">&#x22EE;</button>
               {menuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-28 bg-white rounded-md shadow-lg border border-gray-200 z-50">
-                  <button onClick={() => { setMenuOpen(false); onUpdate && onUpdate(); }} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50">Update</button>
+                  {showUpdate && (
+                    <button onClick={() => { setMenuOpen(false); onUpdate && onUpdate(); }} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50">Update</button>
+                  )}
                   <button onClick={() => { setMenuOpen(false); onDelete && onDelete(); }} className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Delete</button>
                 </div>
               )}

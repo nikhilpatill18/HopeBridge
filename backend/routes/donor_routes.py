@@ -231,10 +231,12 @@ def create_donation():
     """Create a new food donation"""
     try:
         user = request.user
+        print(user)
         # Prefer form-data, fallback to JSON if not present
         form = request.form or {}
         json_payload = request.get_json(silent=True) or {}
         print(form)
+        print(json_payload)
         
         def get_value(key):
             return form.get(key) if key in form else json_payload.get(key)
@@ -247,20 +249,23 @@ def create_donation():
         
         # Type conversions
         try:
-            quantity_val = int(get_value('quantity'))
+            
+            quantity_val = float(get_value('quantity'))
         except (TypeError, ValueError):
             return jsonify({'message': 'quantity must be an integer'}), 400
         try:
-            category=FoodCategory.query.filter_by(name=get_value('category')).first()
+            
+            category=FoodCategory.query.filter_by(name=get_value('category').lower()).first()
             print(category)
+            print("category")
             category_id_val = int(category.id)
             print(category_id_val)
         except (TypeError, ValueError) as e:
             print(e)
             return jsonify({'message': 'category_id must be an integer'}), 400
         
-        latitude_raw = get_value('latitude')
-        longitude_raw = get_value('longitude')
+        latitude_raw = 115
+        longitude_raw = 112
         try:
             latitude_val = float(latitude_raw) if latitude_raw not in (None, '') else None
         except (TypeError, ValueError):
@@ -327,11 +332,12 @@ def get_my_donations():
                 'location': donation.location,
                 'latitude': donation.latitude,
                 'longitude': donation.longitude,
+                'status': donation.status,
                 'created_at': donation.created_at
             }
             for donation in donations
         ]
-        
+        print(data)
         return jsonify({'message': 'Donations fetched', 'data': data}), 200
         
     except Exception as e:
@@ -448,4 +454,35 @@ def delete_donation(donation_id: int):
     except Exception as e:
         print(e)
         db.session.rollback()
+        return jsonify({'message': 'server error'}), 500
+    
+@donation_requests.route('/donations/past', methods=['GET'])
+@authmiddleware
+def past_donations():
+    """Get all donations created by the authenticated user"""
+    try:
+        user = request.user
+        donations = FoodItem.query.filter_by(donation.status!="active").all()
+        
+        data = [
+            {
+                'id': donation.id,
+                'donor_id': donation.donor_id,
+                'category_id': donation.category_id,
+                'title': donation.title,
+                'description': donation.description,
+                'quantity': donation.quantity,
+                'location': donation.location,
+                'latitude': donation.latitude,
+                'longitude': donation.longitude,
+                'status': donation.status,
+                'created_at': donation.created_at
+            }
+            for donation in donations
+        ]
+        print(data)
+        return jsonify({'message': 'Donations fetched', 'data': data}), 200
+        
+    except Exception as e:
+        print(e)
         return jsonify({'message': 'server error'}), 500

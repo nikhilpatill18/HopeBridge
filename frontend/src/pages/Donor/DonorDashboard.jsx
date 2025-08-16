@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import { motion } from "framer-motion";
 import DonorSidebar from "../../components/Donor/DonorSidebar";
 import TopNav from "../../components/Donor/DonorTopNav";
 import DonationGrid from "./DonationGrid";
 import UpdateDonationModal from "./UpdateDonationModal";
+import axios from "axios";
 
 const badges = [
   { id: 1, name: "Impact Star", icon: "🌟" },
@@ -21,6 +22,8 @@ const dashboardCards = [
   { key: "certificates", label: "Certificates", icon: "🏅" },
   { key: "locations", label: "Saved Locations", icon: "📍" },
 ];
+
+
 
 // Dashboard Card
 function DashboardCard({ icon, label, active, onClick }) {
@@ -43,37 +46,42 @@ function DashboardCard({ icon, label, active, onClick }) {
 
 // Sections
 function ActiveDonationsSection({ onUpdateDonation, onDeleteDonation }) {
-  const donations = [
-    {
-      id: 1,
-      foodType: "Bread",
-      quantity: "5 loaves",
-      description: "Freshly baked bread for community breakfast program.",
-      status_id: "active",
-      created_at: "2025-08-10",
-    },
-    {
-      id: 2,
-      foodType: "Rice",
-      quantity: "10 kgs",
-      description: "High-quality rice to be distributed to local shelters.",
-      status_id: "active",
-      created_at: "2025-08-08",
-    },
-    {
-      id: 3,
-      foodType: "Milk",
-      quantity: "2 litres",
-      description:
-        "Fresh milk for orphanage children’s daily nutrition.",
-      status_id: "active",
-      created_at: "2025-08-11",
-    },
-  ];
+ const [donations, setDonations] = useState([]);
+
+ const fetchDonations = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:5000/api/v1/requests/donations",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            },
+          }
+        );
+
+        // Ensure donations is an array
+        console.log("Fetched Donations:", response.data.data);
+        setDonations(response.data.data || []);
+      } catch (error) {
+        console.error("Error fetching donations:", error);
+        setDonations([]); // fallback to empty array
+      }
+    };
+
+ 
+  useEffect(() => {
+    
+    fetchDonations();
+  }, []); 
+
+  console.log("Active Donations:", donations);
+ 
+ 
 
   return (
     <DonationGrid
       donations={donations}
+      fetchDonations={fetchDonations}
       onUpdateDonation={onUpdateDonation}
       onDeleteDonation={onDeleteDonation}
     />
@@ -81,51 +89,42 @@ function ActiveDonationsSection({ onUpdateDonation, onDeleteDonation }) {
 }
 
 function PastDonationsSection({ onUpdateDonation, onDeleteDonation }) {
-  const donations = [
-    {
-      id: 101,
-      foodType: "Rice",
-      quantity: "15 kg",
-      description: "Provided to Shree Old Age Home for weekly meals.",
-      status_id: "pickedup",
-      created_at: "2025-07-18T10:30:00Z",
-      receiverName: "Shree Old Age Home",
-    },
-    {
-      id: 102,
-      foodType: "Bread",
-      quantity: "20 loaves",
-      description: "Distributed to Helping Hands Orphanage for breakfast.",
-      status_id: "pickedup",
-      created_at: "2025-07-05T15:45:00Z",
-      receiverName: "Helping Hands Orphanage",
-    },
-    {
-      id: 103,
-      foodType: "Vegetable Curry",
-      quantity: "10 portions",
-      description:
-        "Delivered to Community Kitchen for evening meal service.",
-      status_id: "pickedup",
-      created_at: "2025-06-25T08:15:00Z",
-      receiverName: "Community Kitchen",
-    },
-    {
-      id: 104,
-      foodType: "Milk",
-      quantity: "12 liters",
-      description: "Donation cancelled due to transport issues.",
-      status_id: "cancelled",
-      created_at: "2025-06-20T12:00:00Z",
-      receiverName: "Shree Old Age Home",
-    },
-  ];
+   const [donations, setDonations] = useState([]);
+
+   const fetchDonations = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:5000/api/v1/requests/donations/past",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            },
+          }
+        );
+
+        // Ensure donations is an array
+        console.log("Past Donations:", response.data);
+        setDonations(response.data.data || []);
+      } catch (error) {
+        console.error("Error fetching donations:", error);
+        setDonations([]); // fallback to empty array
+      }
+    };
+
+  useEffect(() => {
+    fetchDonations();
+  }, []); 
+
+  
+  console.log("Past donation:", donations);
 
   return (
     <DonationGrid
       donations={donations}
+      fetchDonations={fetchDonations}
       onUpdateDonation={onUpdateDonation}
       onDeleteDonation={onDeleteDonation}
+      showUpdate={false}
     />
   );
 }
@@ -182,10 +181,37 @@ export default function DonorDashboard() {
     setModalOpen(true);
   };
 
-  const handleUpdateDonation = (updatedDonation) => {
-    console.log("Updated donation:", updatedDonation);
-    setModalOpen(false);
-    // TODO: update state or API call
+  const handleUpdateDonation = async (updatedDonation) => {
+    try {
+      console.log("Updating donation:", updatedDonation);
+      
+      const response = await axios.put(
+        `http://localhost:5000/api/v1/requests/donations/${updatedDonation.id}`,
+        {
+          title: updatedDonation.title,
+          description: updatedDonation.description,
+          quantity: updatedDonation.quantity,
+          location: updatedDonation.location,
+          category_name: updatedDonation.category,
+          status: updatedDonation.status
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        alert("Donation updated successfully!");
+        setModalOpen(false);
+        // Refresh the donations list
+        window.location.reload(); // Simple refresh for now
+      }
+    } catch (error) {
+      console.error("Error updating donation:", error);
+      alert("Failed to update donation. Please try again.");
+    }
   };
 
   const handleDeleteDonation = (donationId) => {
