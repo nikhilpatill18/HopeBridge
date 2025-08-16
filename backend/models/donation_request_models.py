@@ -3,6 +3,10 @@ from datetime import datetime
 class DonationRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     food_id = db.Column(db.Integer, db.ForeignKey('food_item.id'))
+    organization=db.Column(db.String(500))
+    type=db.Column(db.String(255))
+    quantity=db.Column(db.Integer)
+    description=db.Column(db.String(255))
     receiver_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     request_time = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.Enum('pending', 'accepted', 'assigned', 'completed', 'cancelled',name='donation_request_status'), default='pending')
