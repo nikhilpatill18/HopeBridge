@@ -16,7 +16,7 @@ export default function DonationGrid({ donations, onUpdateDonation, onDeleteDona
   };
 
   return (
-    <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
+    <div className="grid gap-6 g  rid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
       {donations.map((donation) => (
         <DonationCard
           key={donation.id}
@@ -26,7 +26,7 @@ export default function DonationGrid({ donations, onUpdateDonation, onDeleteDona
           status={donation.status_id}
           date={donation.created_at}
           receiver={donation.receiverName}
-          onUpdate={() => handleUpdate(donation.id)}
+          onUpdate={() => onUpdateDonation(donation.id  )}
           onDelete={() => handleDelete(donation.id)}
         />
       ))}
