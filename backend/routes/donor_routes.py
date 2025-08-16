@@ -12,7 +12,7 @@ from models.foodimage_models import FoodImage
 donation_requests = Blueprint('donation_requests', __name__)
 
 
-# runs when the recevier makes the request
+# runs when the receiver makes the request
 @donation_requests.route('/', methods=['POST'])
 @authmiddleware
 def create_request():
@@ -94,7 +94,7 @@ def create_request():
 
 
 
-# fetch the request which made by receiver or donar gets
+# fetch the request which made by receiver or donor gets
 @donation_requests.route('/', methods=['GET'])
 @authmiddleware
 def get_my_requests():
@@ -104,10 +104,10 @@ def get_my_requests():
         role_name = role.name if role else None
 
         # If Receiver: return requests created by the user
-        if role_name == 'Recevier':
+        if role_name == 'Receiver':
             requests_qs = DonationRequest.query.filter_by(receiver_id=user.id).all()
         # If Donor: return requests for the user's donations
-        elif role_name == 'Donar':
+        elif role_name == 'Donor':
             requests_qs = (
                 db.session.query(DonationRequest)
                 .join(FoodItem, FoodItem.id == DonationRequest.food_id)
@@ -205,23 +205,39 @@ def get_all_donation():
         food_datas=FoodItem.query.all()
         result=[]
         for food_data in food_datas:
-            donar=User.query.filter_by(id=food_data.donor_id).first()
+            donor=User.query.filter_by(id=food_data.donor_id).first()
             category=FoodCategory.query.filter_by(id=food_data.category_id).first()
             images=FoodImage.query.filter_by(food_id=food_data.id).all()
             result.append({
+                'id': food_data.id,
                 'title':food_data.title,
                 'description':food_data.description,
                 'quantity':food_data.quantity,
                 'location':food_data.location,
                 'category':category.name,
                 'status':food_data.status,
-                'donar_name':donar.full_name,
-                'donar_email':donar.email,
+                'donor_name':donor.full_name,
+                'donor_email':donor.email,
                 'images':[img.image_url for img in images]
             })
         return jsonify({'messgae':'success','data':result})        
     except Exception as e:
         print(e)
+
+# ===== CATEGORY ROUTES =====
+
+@donation_requests.route('/categories', methods=['GET'])
+def get_categories():
+    """Get all food categories"""
+    try:
+        categories = FoodCategory.query.all()
+        return jsonify({
+            'message': 'Categories retrieved successfully',
+            'data': [{'id': cat.id, 'name': cat.name} for cat in categories]
+        }), 200
+    except Exception as e:
+        print(e)
+        return jsonify({'message': 'server error'}), 500
 
 # ===== DONATION (FOOD ITEM) ROUTES =====
 
@@ -285,7 +301,7 @@ def create_donation():
             location=get_value('location'),
             latitude=latitude_val,
             longitude=longitude_val,
-            status='active'
+            status='active',  # Default status
         )
         
         db.session.add(food_item)
@@ -319,13 +335,19 @@ def get_my_donations():
     """Get all donations created by the authenticated user"""
     try:
         user = request.user
-        donations = FoodItem.query.filter_by(donor_id=user.id).all()
+        donations = FoodItem.query.filter(FoodItem.status=="active",FoodItem.donor_id==user.id).all()
         
-        data = [
-            {
+        data = []
+        for donation in donations:
+            # Get category name
+            category = FoodCategory.query.get(donation.category_id)
+            category_name = category.name if category else None
+            
+            data.append({
                 'id': donation.id,
                 'donor_id': donation.donor_id,
                 'category_id': donation.category_id,
+                'category': category_name,
                 'title': donation.title,
                 'description': donation.description,
                 'quantity': donation.quantity,
@@ -334,9 +356,8 @@ def get_my_donations():
                 'longitude': donation.longitude,
                 'status': donation.status,
                 'created_at': donation.created_at
-            }
-            for donation in donations
-        ]
+            })
+        
         print(data)
         return jsonify({'message': 'Donations fetched', 'data': data}), 200
         
@@ -395,14 +416,27 @@ def update_donation(donation_id: int):
                 food_item.longitude = float(longitude_val)
             except (TypeError, ValueError):
                 return jsonify({'message': 'longitude must be a float'}), 400
-        category_id_val = get_value('category_id')
-        if category_id_val is not None and category_id_val != '':
+        category_name_val = get_value('category_name')
+        if category_name_val is not None and category_name_val != '':
             try:
-                food_item.category_id = int(category_id_val)
+                category = FoodCategory.query.filter_by(name=category_name_val.lower()).first()
+                if category:
+                    food_item.category_id = category.id
+                else:
+                    return jsonify({'message': f'Category "{category_name_val}" not found'}), 400
             except (TypeError, ValueError):
-                return jsonify({'message': 'category_id must be an integer'}), 400
+                return jsonify({'message': 'category_name must be a string'}), 400
+        
+        # Handle status update
+        status_val = get_value('status')
+        if status_val is not None and status_val != '':
+            food_item.status = status_val.lower()
         
         db.session.commit()
+        
+        # Get category name for response
+        category = FoodCategory.query.get(food_item.category_id)
+        category_name = category.name if category else None
         
         return jsonify({
             'message': 'Donation updated successfully',
@@ -410,12 +444,14 @@ def update_donation(donation_id: int):
                 'id': food_item.id,
                 'donor_id': food_item.donor_id,
                 'category_id': food_item.category_id,
+                'category': category_name,
                 'title': food_item.title,
                 'description': food_item.description,
                 'quantity': food_item.quantity,
                 'location': food_item.location,
                 'latitude': food_item.latitude,
                 'longitude': food_item.longitude,
+                'status': food_item.status,
                 'created_at': food_item.created_at
             }
         }), 200
@@ -462,13 +498,19 @@ def past_donations():
     """Get all donations created by the authenticated user"""
     try:
         user = request.user
-        donations = FoodItem.query.filter_by(donation.status!="active").all()
+        donations = FoodItem.query.filter(FoodItem.status != "active", FoodItem.donor_id == user.id).all()
         
-        data = [
-            {
+        data = []
+        for donation in donations:
+            # Get category name
+            category = FoodCategory.query.get(donation.category_id)
+            category_name = category.name if category else None
+            
+            data.append({
                 'id': donation.id,
                 'donor_id': donation.donor_id,
                 'category_id': donation.category_id,
+                'category': category_name,
                 'title': donation.title,
                 'description': donation.description,
                 'quantity': donation.quantity,
@@ -477,9 +519,8 @@ def past_donations():
                 'longitude': donation.longitude,
                 'status': donation.status,
                 'created_at': donation.created_at
-            }
-            for donation in donations
-        ]
+            })
+        
         print(data)
         return jsonify({'message': 'Donations fetched', 'data': data}), 200
         
