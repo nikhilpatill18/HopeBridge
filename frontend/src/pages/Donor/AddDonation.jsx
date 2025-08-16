@@ -1,28 +1,55 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import  DonorSidebar from '../../components/Donor/DonorSidebar'
 import TopNav from "../../components/Donor/DonorTopNav";
+import axios from "axios";
 
 export default function AddDonationPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [foodType, setFoodType] = useState("");
+  const [title, setTitle] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [location, setLocation] = useState("");
+  const [category, setCategory] = useState("cooked");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("Active");
   const [date, setDate] = useState("");
+  const [categories, setCategories] = useState([]);
 
-  const handleSubmit = (e) => {
+  // Fetch categories on component mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get("http://localhost:5000/api/v1/requests/categories");
+        setCategories(response.data.data || []);
+        if (response.data.data && response.data.data.length > 0) {
+          setCategory(response.data.data[0].name); // Set first category as default
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  const handleSubmit = async(e) => {
     e.preventDefault();
-    if (!foodType.trim() || !quantity.trim() || !date) {
+
+    if (!title.trim() || !quantity.trim()) {
       alert("Please fill in Food Type, Quantity, and Date.");
     } else {
+      console.log(title, quantity, description, location, status, category, date);
+      await axios.post("http://localhost:5000/api/v1/requests/donations",{title, quantity, description,location, status,category, date},{ headers: { 'Authorization': `Bearer ${localStorage.getItem('accessToken') }` } });
       alert("All required fields are filled!");
       // Optionally clear form here
-      setFoodType("");
+      setTitle("");
       setQuantity("");
       setDescription("");
+      setCategory("Cooked");
+      setLocation("");
       setStatus("Active");
       setDate("");
+      // Redirect or update UI as needed
+      window.location.href = "/donor-dashboard"; // Redirect to donations page
     }
   };
 
@@ -50,13 +77,13 @@ export default function AddDonationPage() {
 
             {/* Food Type */}
             <div>
-              <label htmlFor="foodType" className="block font-medium text-gray-700">
-                Food Type <span className="text-red-600">*</span>
+              <label htmlFor="title" className="block font-medium text-gray-700">
+                title<span className="text-red-600">*</span>
               </label>
               <textarea
-                id="foodType"
-                value={foodType}
-                onChange={(e) => setFoodType(e.target.value)}
+                id="title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
                 required
                 rows={2}
                 className="mt-1 block w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500"
@@ -92,37 +119,43 @@ export default function AddDonationPage() {
               />
             </div>
 
-            {/* Status */}
-            <div>
-              <label htmlFor="status" className="block font-medium text-gray-700">
-                Status
+            {/* Location */}
+                        <div>
+              <label htmlFor="location" className="block font-medium text-gray-700">
+                Location
               </label>
-              <select
-                id="status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="mt-1 block w-full border border-gray-300 rounded-lg p-2 bg-white focus:ring-green-500 focus:border-green-500"
-              >
-                <option>Active</option>
-                <option>PickedUp</option>
-                <option>Cancelled</option>
-              </select>
-            </div>
-
-            {/* Date */}
-            <div>
-              <label htmlFor="date" className="block font-medium text-gray-700">
-                Date <span className="text-red-600">*</span>
-              </label>
-              <input
-                id="date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
+              <textarea
+                id="location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
                 required
+                rows={3}
                 className="mt-1 block w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500"
               />
             </div>
+            
+           {/* category */}
+          
+            <div>
+              <label htmlFor="category" className="block font-medium text-gray-700">
+                Category
+              </label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="mt-1 block w-full border border-gray-300 rounded-lg p-2 bg-white focus:ring-green-500 focus:border-green-500"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+           
+
 
             <button
               type="submit"

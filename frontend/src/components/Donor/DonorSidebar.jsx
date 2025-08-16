@@ -1,7 +1,7 @@
 // DonorSidebar.jsx
 import React from "react";
 import { Link } from "react-router-dom";
-import { HiHome, HiPlusCircle, HiUser, HiLogout } from "react-icons/hi";
+import { HiHome, HiPlusCircle, HiUser, HiLogout, HiInbox } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 
 export default function DonorSidebar({ isOpen, onClose }) {
@@ -61,7 +61,19 @@ export default function DonorSidebar({ isOpen, onClose }) {
                   <span>Add Donation</span>
                 </Link>
                 <Link
+<<<<<<< HEAD
                   to="/donor-profile"
+=======
+                  to="/requests"
+                  onClick={onClose}
+                  className="hover:text-green-600 flex items-center gap-3"
+                >
+                  <HiInbox className={iconClass} />
+                  <span>Requests</span>
+                </Link>
+                <Link
+                  to="/profile"
+>>>>>>> 9d951467c32e931e3f67fcf5032d202f9fdfe2d7
                   onClick={onClose}
                   className="hover:text-green-600 flex items-center gap-3"
                 >

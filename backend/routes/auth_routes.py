@@ -211,6 +211,9 @@ def get_user_stats():
                 FoodItem.status != 'active',
                 FoodItem.status.isnot(None)
             ).count()
+            
+            print(f"Donor stats - Total: {total_donations}, Active: {active_donations}, Past: {past_donations}")
+            
             # Debug: print all donations
             for donation in all_donations:
                 print(f"Donation ID: {donation.id}, Title: {donation.title}, Status: {donation.status}")
@@ -235,7 +238,7 @@ def get_user_stats():
                 DonationRequest.status != 'pending'
             ).count()
             
-
+            print(f"Receiver stats - Total: {total_donations}, Active: {active_donations}, Past: {past_donations}")
             
         else:
             total_donations = 0
