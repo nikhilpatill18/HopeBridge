@@ -55,10 +55,13 @@ export default function ReceiverHistoryPage() {
   const fetchRequest = async () => {
     try {
       setLoading(true);
+      console.log("ksndvasdgfvasjidfnsji");
       const response = await axios.get('http://127.0.0.1:5000/api/v1/requests/', {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('accessToken')}` }
       });
+      
       if (response.status === 200) {
+
         console.log(response.data);
         setrequest(response.data.data);
       }
@@ -141,7 +144,7 @@ export default function ReceiverHistoryPage() {
               
               {/* Filter Buttons */}
               <div className="flex flex-wrap gap-2">
-                {['all', 'pending', 'completed', 'rejected'].map((status) => (
+                {['all', 'pending', 'completed', 'cancelled'].map((status) => (
                   <button
                     key={status}
                     onClick={() => setFilter(status)}

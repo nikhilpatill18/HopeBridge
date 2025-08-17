@@ -43,11 +43,7 @@ export default function DonationGrid({ donations, onUpdateDonation, onDeleteDona
           status={donation.status}
           date={donation.created_at}
           receiver={donation.receiverName}
-<<<<<<< HEAD
-          onUpdate={() => onUpdateDonation(donation.id  )}
-=======
           onUpdate={() => onUpdateDonation(donation)}
->>>>>>> 9d951467c32e931e3f67fcf5032d202f9fdfe2d7
           onDelete={() => handleDelete(donation.id)}
           showUpdate={showUpdate}
         />

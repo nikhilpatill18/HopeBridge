@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import VolunteerSidebar from "../../components/volunteer/VolunteerSidebar";
-import VolunteerNotification from "../../pages/volunteer/VolunteerNotification";
+import VolunteerNotification from "../../pages/Volunteer/VolunteerNotification";
 
 export default function ActiveDeliveries() {
   const [sidebarOpen, setSidebarOpen] = useState(true);

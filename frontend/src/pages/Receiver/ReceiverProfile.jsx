@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import DonorSidebar from "../../components/Donor/DonorSidebar";
+import ReceiverSidebar from "../../components/Receiver/ReceiverSidebar";
 import TopNav from "../../components/Donor/DonorTopNav";
 import { HiPencil, HiX, HiMail, HiCalendar, HiClock, HiCheckCircle, HiUserGroup, HiChartBar, HiGift } from "react-icons/hi";
 import axios from "axios";
@@ -124,7 +124,7 @@ export default function UserProfile() {
   if (loading) {
     return (
       <div className="min-h-screen flex bg-gradient-to-br from-green-50 via-white to-emerald-50">
-        <DonorSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <ReceiverSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <main className="flex-1 p-6 md:ml-64">
           <TopNav onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
           <div className="flex items-center justify-center h-96">
@@ -142,7 +142,7 @@ export default function UserProfile() {
   if (!userData) {
     return (
       <div className="min-h-screen flex bg-gradient-to-br from-green-50 via-white to-emerald-50">
-        <DonorSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <ReceiverSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <main className="flex-1 p-6 md:ml-64">
           <TopNav onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
           <div className="flex items-center justify-center h-96">
@@ -161,7 +161,7 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-green-50 via-white to-emerald-50">
-      <DonorSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <ReceiverSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="flex-1 p-6 md:ml-64">
         <TopNav onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
