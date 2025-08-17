@@ -10,6 +10,7 @@ from models.foodimage_models import FoodImage
 from models.volunteer_assignment_models import VolunteerAssignment
 
 
+
 donation_requests = Blueprint('donation_requests', __name__)
 
 
@@ -109,47 +110,76 @@ def create_request():
 
 
 # fetch the request which made by receiver or donar gets
-@donation_requests.route('/', methods=['GET'])
+@donation_requests.route("/", methods=["GET"])
 @authmiddleware
-def get_my_requests():
+def get_donations():
     try:
-        user = request.user
-        role = Role.query.get(user.role_id)
-        role_name = role.name if role else None
+        user=request.user
+        role=Role.query.get(user.role_id).name
 
-        # If Receiver: return requests created by the user
-        if role_name == 'Recevier':
-            requests_qs = DonationRequest.query.filter_by(receiver_id=user.id).all()
-        # If Donor: return requests for the user's donations
-        elif role_name == 'Donar':
-            requests_qs = (
-                db.session.query(DonationRequest)
-                .join(FoodItem, FoodItem.id == DonationRequest.food_id)
-                .filter(FoodItem.donor_id == user.id)
-                .all()
-            )
-        else:
-            requests_qs = []
+        donation_requests = DonationRequest.query.all()
+        response = []
 
-        data = [
-            {
-                'id': r.id,
-                'food_id': r.food_id,
-                'receiver_id': r.receiver_id,
-                'status': r.status,
-                'request_time': r.request_time,
-                'receiver_location': r.receiver_location,
-                'receiver_latitude': r.receiver_latitude,
-                'receiver_longitude': r.receiver_longitude,
-            }
-            for r in requests_qs
-        ]
+        for dr in donation_requests:
+            # Get food details
+            food = FoodItem.query.get(dr.food_id)
+            category = FoodCategory.query.get(food.category_id).name if food and food.category_id else None
 
-        return jsonify({'message':'succes','data':response}), 200
+            # Get donor info
+            donor = User.query.get(food.donor_id) if food else None
+
+            # Get receiver info
+            receiver = User.query.get(dr.receiver_id) if dr.receiver_id else None
+
+            # Get volunteer info (from assignment if exists)
+            assignment = VolunteerAssignment.query.filter_by(donation_request_id=dr.id).first()
+            volunteer = User.query.get(assignment.volunteer_id) if assignment else None
+
+            # Response changes based on role
+            if role == "Receiver":
+                if dr.receiver_id != int(user.id):
+                    continue  # Show only requests for this receiver
+
+                response.append({
+                    "id": dr.id,
+                    "title": food.title if food else None,
+                    "category": category,
+                    "description": dr.description or (food.description if food else None),
+                    "quantity": dr.quantity or (food.quantity if food else None),
+                    "donorName": donor.full_name if donor else None,
+                    "volunteerName": volunteer.full_name if volunteer else None,
+                    "status": dr.status,
+                    "requestedDate": dr.request_time.strftime("%Y-%m-%d") if dr.request_time else None,
+                    "pickupLocation": food.location if food else None,
+                    "deliverLocation": dr.receiver_location,
+                    'food_id':food.id
+                })
+
+            elif role == "Donor":
+                if donor.id != int(user.id):
+                    continue  # Show only donations created by this donor
+                print("hello")
+                response.append({
+                    "id": dr.id,
+                    "title": food.title if food else None,
+                    "category": category,
+                    "description": dr.description or (food.description if food else None),
+                    "quantity": dr.quantity or (food.quantity if food else None),
+                    "receiverName": receiver.full_name if receiver else None,
+                    "organization": dr.organization,
+                    "type": dr.type,
+                    "status": dr.status,
+                    "requestedDate": dr.request_time.strftime("%Y-%m-%d") if dr.request_time else None,
+                    "pickupLocation": food.location if food else None,
+                    "deliverLocation": dr.receiver_location,
+                    'food_id':food.id
+                })
+
+        return jsonify({'message': 'success', 'data': response}), 200
+
     except Exception as e:
         print(e)
         return jsonify({"message": "Server Error"}), 500
-
 # runs when the donor accept the incoming request
 @donation_requests.route('/<int:request_id>/accept', methods=['PUT'])
 @authmiddleware
@@ -209,7 +239,7 @@ def reject_request(request_id: int):
 
 
 
-# get listing of all the food
+# get listing of all the food  runs for receiver only
 @donation_requests.route('/donations/get', methods=['GET'])
 @authmiddleware
 def get_all_donation():
@@ -219,19 +249,31 @@ def get_all_donation():
         result = []
 
         for food_data in food_datas:
-            donar=User.query.filter_by(id=food_data.donor_id).first()
-            category=FoodCategory.query.filter_by(id=food_data.category_id).first()
-            images=FoodImage.query.filter_by(food_id=food_data.id).all()
+            donor = User.query.filter_by(id=food_data.donor_id).first()
+            category = FoodCategory.query.filter_by(id=food_data.category_id).first()
+            images = FoodImage.query.filter_by(food_id=food_data.id).all()
+
+            # ✅ Check if this user has already requested this food item
+            from models import DonationRequest  # import inside to avoid circular import
+            existing_request = DonationRequest.query.filter_by(
+                food_id=food_data.id,
+                receiver_id=user.id
+            ).first()
+
             result.append({
-                'title':food_data.title,
-                'description':food_data.description,
-                'quantity':food_data.quantity,
-                'location':food_data.location,
-                'category':category.name,
-                'status':food_data.status,
-                'donar_name':donar.full_name,
-                'donar_email':donar.email,
-                'images':[img.image_url for img in images]
+                "food_id": food_data.id,
+                "title": food_data.title,
+                "description": food_data.description,
+                "quantity": food_data.quantity,
+                "location": food_data.location,
+                "category": category.name if category else None,
+                "status": food_data.status,
+                "donor_name": donor.full_name if donor else None,
+                "donor_email": donor.email if donor else None,
+                "images": [img.image_url for img in images],
+                "created_at": food_data.created_at,
+                # ✅ Add this field
+                "already_requested": True if existing_request else False
             })
 
         return jsonify({'message': 'success', 'data': result})
@@ -239,7 +281,6 @@ def get_all_donation():
     except Exception as e:
         print(e)
         return jsonify({'message': 'server error'}), 500
-
 
 # ===== CATEGORY ROUTES =====
 

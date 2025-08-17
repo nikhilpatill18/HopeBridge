@@ -1,8 +1,8 @@
-"""updated models
+"""empty message
 
-Revision ID: b998f4f17058
+Revision ID: 9dd6fdb54d72
 Revises: 
-Create Date: 2025-08-12 19:58:28.085253
+Create Date: 2025-08-16 22:30:22.823082
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'b998f4f17058'
+revision = '9dd6fdb54d72'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -25,7 +25,7 @@ def upgrade():
     )
     op.create_table('role',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('name', sa.Enum('Donar', 'Recevier', 'Volunteer', name='role_enum'), nullable=True),
+    sa.Column('name', sa.Enum('Donor', 'Receiver', 'Volunteer', name='role_enum'), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('user',
@@ -70,6 +70,10 @@ def upgrade():
     op.create_table('donation_request',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('food_id', sa.Integer(), nullable=True),
+    sa.Column('organization', sa.String(length=500), nullable=True),
+    sa.Column('type', sa.String(length=255), nullable=True),
+    sa.Column('quantity', sa.Integer(), nullable=True),
+    sa.Column('description', sa.String(length=255), nullable=True),
     sa.Column('receiver_id', sa.Integer(), nullable=True),
     sa.Column('request_time', sa.DateTime(), nullable=True),
     sa.Column('status', sa.Enum('pending', 'accepted', 'assigned', 'completed', 'cancelled', name='donation_request_status'), nullable=True),
