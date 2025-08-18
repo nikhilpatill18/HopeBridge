@@ -1,10 +1,12 @@
 import React from "react";
+import axios from 'axios'
 
-export default function VolunteerDonationCard({ donation, isVolunteer, onVolunteerAction }) {
+export default function VolunteerDonationCard({ donation, isVolunteer, onVolunteerAction,onAcceptRequest }) {
+  
   return (
     <div className="bg-white rounded-md shadow p-5 w-full max-w-sm md:max-w-xs">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-xl font-semibold text-green-700 truncate">{donation.foodType}</h3>
+        <h3 className="text-xl font-semibold text-green-700 truncate">{donation.title}</h3>
         <span
           className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
             donation.status === "active"
@@ -27,7 +29,7 @@ export default function VolunteerDonationCard({ donation, isVolunteer, onVolunte
         <div className="flex gap-2 mt-4 flex-col sm:flex-row">
           <button
             className="flex-1 bg-green-500 text-white py-2 rounded hover:bg-green-700 transition"
-            onClick={() => onVolunteerAction(donation, "accept")}
+            onClick={()=>onAcceptRequest(donation.id)}
           >
             Accept
           </button>

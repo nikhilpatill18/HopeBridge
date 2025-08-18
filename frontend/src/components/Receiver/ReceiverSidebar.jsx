@@ -5,6 +5,9 @@ import { HiHome, HiPlusCircle, HiUser, HiLogout } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 import { Heart, MapPin, Clock, Users, Gift, Bell, Search, Filter, Calendar, TrendingUp, CheckCircle, User, LogOut, Home } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import axios from "axios";
+import { useState,useEffect } from "react";
+
 
 export default function ReceiverSidebar({ isOpen, onClose }) {
   const navigate=useNavigate()
@@ -14,7 +17,33 @@ export default function ReceiverSidebar({ isOpen, onClose }) {
     localStorage.removeItem('accessToken');
     navigate('/auth')
   }
+  const [userdata,setuserdata]=useState({})
 
+    const fetchUser=async()=>{
+    try {
+      if(!localStorage.getItem('accessToken')) {
+      return navigate('/auth')
+    }
+
+      const response=await axios.get('http://127.0.0.1:5000/api/v1/auth/me',{
+      headers:{
+        'Authorization':`Bearer ${localStorage.getItem('accessToken')}`
+      }
+    })
+    console.log(response);
+    
+    if(response.status==200){
+      setuserdata(response.data)
+    }
+    } catch (error) {
+     if(error.response.status==401){
+      return navigate('/auth')
+     }
+    }
+  }
+    useEffect(()=>{
+    fetchUser()
+  },[])
   return (
       <>
     {/* Mobile overlay */}
@@ -70,9 +99,9 @@ export default function ReceiverSidebar({ isOpen, onClose }) {
             R
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">Receiver User</p>
-            <p className="text-xs text-gray-500 truncate">receiver@example.com</p>
-          </div>
+              <p className="text-sm font-medium text-gray-900 truncate">{userdata? userdata.full_name:'user'}</p>
+              <p className="text-xs text-gray-500 truncate">{userdata?userdata.email:'user@user.com'}</p>
+            </div>
         </div>
         
         <button 

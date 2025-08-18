@@ -38,9 +38,9 @@ export default function App() {
 
 
         {/* volunteer side */}
-        <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />
-        <Route path="/volunteer-profile" element={<VolunteerProfile />} />
-        <Route path="/volunteer-active-deliveries" element={<ActiveDeliveries />} />
+        <Route path="/volunteer-dashboard" element={<ProtectedRoute allowedRoles={'Volunteer'}><VolunteerDashboard /></ProtectedRoute>} />
+        <Route path="/volunteer-profile" element={<ProtectedRoute allowedRoles={'Volunteer'}><VolunteerProfile /></ProtectedRoute>} />
+        <Route path="/volunteer-active-deliveries" element={<ProtectedRoute allowedRoles={'Volunteer'}><ActiveDeliveries /></ProtectedRoute>} />
       </Routes>
     </Router>
   );

@@ -6,14 +6,13 @@ import { useNavigate } from "react-router-dom";
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
-  const[role,setrole]=useState('')
+  const[role,setrole]=useState(allowedRoles)
   console.log(allowedRoles);
   const navigate=useNavigate()
   
   const fetchUser=async()=>{
     try {
       if(!localStorage.getItem('accessToken')) {
-      console.log("no access token")
       return navigate('/auth')
     }
 
@@ -27,12 +26,13 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
       setAuthorized(true)
     }
     } catch (error) {
-      console.log("error");
+     if(error.response.status==401){
+      return navigate('/auth')
+     }
     }
   }
 
   useEffect(() => {
-    
     fetchUser()
   }, [allowedRoles]);
 
