@@ -239,7 +239,16 @@ def get_user_stats():
             ).count()
             
             print(f"Receiver stats - Total: {total_donations}, Active: {active_donations}, Past: {past_donations}")
-            
+        elif role_name == 'Volunteer':
+            from models.volunteer_assignment_models import VolunteerAssignment
+
+            total_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id).count()
+            active_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id,VolunteerAssignment.status=='accepted').count()
+            past_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id,VolunteerAssignment.status=='completed').count()
+
+            print(f"Volunteer stats - Total: {total_donations}, Active: {active_donations}, Past: {past_donations}")
+
+
         else:
             total_donations = 0
             active_donations = 0

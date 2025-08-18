@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function VolunteerNotification({ notifications, onMarkRead }) {
+export default function VolunteerNotification({ notifications=[], onMarkRead }) {
   const [open, setOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;

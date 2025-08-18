@@ -8,9 +8,9 @@ import RequestsPage from "./pages/Donor/RequestsPage";
 import ProtectedRoute from './components/Protected'
 import RoleRedirect from './components/RoleRidirect'
 import AddDonationPage from "./pages/Donor/AddDonation";
-import VolunteerDashboard from "./pages/Volunteer/VolunteerDashboard";
-import VolunteerProfile from "./pages/Volunteer/VolunteerProfile";
-import ActiveDeliveries from "./pages/Volunteer/VolunteerActiveDelivery";
+import VolunteerDashboard from "./pages/volunteer/VolunteerDashboard"
+import VolunteerProfile from "./pages/volunteer/VolunteerProfile";
+import ActiveDeliveries from "./pages/volunteer/VolunteerActiveDelivery";
 import Receiver from "./pages/Receiver/ReceiverDashboard";
 import ReceiverHistory from "./pages/Receiver/ReceiverHistory";
 import ReceiverProfile from "./pages/Receiver/ReceiverProfile";
