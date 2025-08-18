@@ -10,10 +10,11 @@ const Navbar = () => {
           <a href="/">HopeBridge</a>
         </div>
         <ul className="hidden md:flex gap-8 font-semibold text-gray-700">
-          <a href="/auth"className="hover:text-green-600 cursor-pointer">Login / Register</a>
-          <a href="#"className="hover:text-green-600 cursor-pointer">Rewards & Leaderboard</a>
-          <a href="#"className="hover:text-green-600 cursor-pointer">About Us & Mission</a>
-          <a href="#"className="hover:text-green-600 cursor-pointer">Contact / Support</a>
+          <a href="/auth" className="hover:text-green-600 cursor-pointer">Login / Register</a>
+          <a href="/health-tips" className="hover:text-green-600 cursor-pointer">Health Tips</a>
+          <a href="#" className="hover:text-green-600 cursor-pointer">Rewards & Leaderboard</a>
+          <a href="#" className="hover:text-green-600 cursor-pointer">About Us & Mission</a>
+          <a href="#" className="hover:text-green-600 cursor-pointer">Contact / Support</a>
         </ul>
         <div className="hidden md:flex gap-4">
           <button className="bg-green-600 hover:bg-green-700 text-white rounded px-4 py-2 font-semibold transition">

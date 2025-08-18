@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home"; //Home Page
+import EatRightTips from "./pages/EatRightTips";
 import AuthPage from "./pages/AuthPage"; // your login/sign-up page
 import Donor from "./pages/Donor/DonorDashboard"; // Donor Dashboard
 import DonorProfile from "./pages/Donor/DonorProfile";
@@ -8,9 +9,9 @@ import RequestsPage from "./pages/Donor/RequestsPage";
 import ProtectedRoute from './components/Protected'
 import RoleRedirect from './components/RoleRidirect'
 import AddDonationPage from "./pages/Donor/AddDonation";
-import VolunteerDashboard from "./pages/Volunteer/VolunteerDashboard";
-import VolunteerProfile from "./pages/Volunteer/VolunteerProfile";
-import ActiveDeliveries from "./pages/Volunteer/VolunteerActiveDelivery";
+import VolunteerDashboard from "./pages/volunteer/VolunteerDashboard";
+import VolunteerProfile from "./pages/volunteer/VolunteerProfile";
+import ActiveDeliveries from "./pages/volunteer/VolunteerActiveDelivery";
 import Receiver from "./pages/Receiver/ReceiverDashboard";
 import ReceiverHistory from "./pages/Receiver/ReceiverHistory";
 import ReceiverProfile from "./pages/Receiver/ReceiverProfile";
@@ -23,7 +24,8 @@ export default function App() {
         <Route  path="/dashboard" element={<RoleRedirect/>}/>
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
+  <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
+  <Route path="/health-tips" element={<EatRightTips />} />
 
         {/* donor side routes */}
         <Route path="/donor-dashboard" element={<ProtectedRoute allowedRoles={'Donor'}><Donor/></ProtectedRoute>} />

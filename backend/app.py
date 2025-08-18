@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 import os
@@ -58,6 +58,18 @@ with app.app_context():
 
 # For running directly
 if __name__ == "__main__":
+    import json
+    from flask import send_from_directory
+
+    @app.route('/api/v1/health-tips', methods=['GET'])
+    def get_health_tips():
+        try:
+            with open('eatright_tips.json', 'r', encoding='utf-8') as f:
+                tips = json.load(f)
+            return jsonify(tips)
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
     app.run(debug=True)
 
 
