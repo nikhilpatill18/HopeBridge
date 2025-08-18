@@ -52,6 +52,8 @@ with app.app_context():
     # cat3=FoodCategory(id=3,name='processed')
     # db.session.add_all([role1,role2,role3])
     # db.session.add_all([cat1,cat2,cat3])
+    # de=models.volunteer_assignment_models.VolunteerAssignment.query.delete()
+    # db.session.query(models.volunteer_assignment_models.VolunteerAssignment).delete()
     db.session.commit()
 
 # For running directly

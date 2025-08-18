@@ -9,6 +9,7 @@ from models.foodimage_models import FoodImage
 from models.location_track_models import LocationTrack
 from routes.auth_routes import authmiddleware
 from datetime import datetime
+from sqlalchemy import or_
 
 
 
@@ -24,6 +25,7 @@ def get_request():
         result = []
 
         requests = DonationRequest.query.filter_by(status='accepted').all()
+        is_active=VolunteerAssignment.query.filter_by(volunteer_id=user.id).filter(or_(VolunteerAssignment.status=='accepted')).first()
         for req in requests:
             foodData = FoodItem.query.get(req.food_id)
             if not foodData:
@@ -39,10 +41,11 @@ def get_request():
                 'quantity': foodData.quantity,
                 'pickup': foodData.location,
                 'drop': req.receiver_location,
-                'images': image_urls
+                'images': image_urls,
+                'status':foodData.status,
             })
 
-        return jsonify({'message': 'Success', 'data': result})    
+        return jsonify({'message': 'Success', 'data': result,                'is_active':True if is_active else False})    
     except Exception as e:
         print(e)
         return jsonify({'message':'server error'}),500
@@ -117,12 +120,17 @@ def accept_request(donation_request_id:int):
 @authmiddleware
 def update_status(request_id):
     try:
+        print(request.get_json('status'))
         status=request.get_json('status')['status']
         assignment=VolunteerAssignment.query.get(request_id)
+        donation_request=DonationRequest.query.get(assignment.donation_request_id)
+        food_data=FoodItem.query.get(donation_request.food_id)
         if status=='picked_up':
             assignment.picked_up_at=datetime.utcnow()
         elif status=='delivered':
             assignment.delivered_at=datetime.utcnow()
+            food_data.status='inactive'
+            donation_request.status='completed'
         assignment.status=status
         db.session.commit()
         return jsonify({'message':'status updated success fully'}),200
@@ -173,7 +181,7 @@ def update_location():
     except Exception as e:
         print(e)
         return jsonify({'message':'server error'})
-    
+
 @volunteer.route('/get-location/<int:volunteer_id>',methods=['GET'])
 @authmiddleware
 def get_location(volunteer_id):
@@ -198,4 +206,45 @@ def get_location(volunteer_id):
         return jsonify({'message':'server error'})
 
 
+
+@volunteer.route('/active-delivery', methods=['GET'])
+@authmiddleware
+def active_delivery():
+    try:
+        user = request.user  # logged-in volunteer
+
+        # Get all active assignments for this volunteer
+        assignments = VolunteerAssignment.query.filter_by(
+            volunteer_id=user.id,   # or other active statuses like 'picked_up', 'on_the_way'
+        ).filter(or_(VolunteerAssignment.status=='accepted',VolunteerAssignment.status=='picked_up',VolunteerAssignment.status=='on_the_way')).all()
+
+        result = []
+        for assignment in assignments:
+            req = assignment.donation_request  # thanks to relationship
+            food_data=FoodItem.query.get(req.food_id)
+            result.append({
+                "assignment_id": assignment.id,
+                "donation_request_id": req.id,
+                "title": food_data.title,
+                'donor_location':food_data.location,
+                "organization": req.organization,
+                "type": req.type,
+                "quantity": req.quantity,
+                "description": req.description,
+                "receiver_id": req.receiver_id,
+                "receiver_location": req.receiver_location,
+                "receiver_latitude": req.receiver_latitude,
+                "receiver_longitude": req.receiver_longitude,
+                "donation_status": req.status,
+                "assignment_status": assignment.status,
+                "assigned_at": assignment.assigned_at.strftime("%Y-%m-%d %H:%M:%S") if assignment.assigned_at else None,
+                "picked_up_at": assignment.picked_up_at.strftime("%Y-%m-%d %H:%M:%S") if assignment.picked_up_at else None,
+                "delivered_at": assignment.delivered_at.strftime("%Y-%m-%d %H:%M:%S") if assignment.delivered_at else None,
+            })
+
+        return jsonify({"active_deliveries": result}), 200
+
+    except Exception as e:
+        print(e)
+        return jsonify({"message": "Server error"}), 500
 

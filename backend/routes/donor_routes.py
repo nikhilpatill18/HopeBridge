@@ -158,7 +158,6 @@ def get_donations():
             elif role == "Donor":
                 if donor.id != int(user.id):
                     continue  # Show only donations created by this donor
-                print("hello")
                 response.append({
                     "id": dr.id,
                     "title": food.title if food else None,

@@ -273,8 +273,11 @@ def me():
             current_app.config['SECRET_KEY'],
             algorithms=['HS256']
         )
+        user=User.query.get(decoded['user_id'])
         return jsonify({
             'user_id': decoded['user_id'],
+            'full_name':user.full_name,
+            'email':user.email,
             'role': decoded['role']
         }), 200
     except jwt.ExpiredSignatureError:
