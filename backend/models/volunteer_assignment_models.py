@@ -2,7 +2,6 @@ from models import db
 from datetime import datetime
 class VolunteerAssignment(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-
     donation_request_id = db.Column(db.Integer, db.ForeignKey('donation_request.id'), nullable=False)
     volunteer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     assigned_at = db.Column(db.DateTime, default=datetime.utcnow())

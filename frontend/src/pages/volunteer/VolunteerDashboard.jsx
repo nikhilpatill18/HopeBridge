@@ -7,7 +7,7 @@ import VolunteerResponseModal from "./VolunteerResponseModal";
 
 const dashboardCards = [
   { key: "active", label: "Active Donations", icon: "🚚" },
-  { key: "past", label: "Past Deliveries", icon: "📜" },
+  { key: "past", label: "Active Deliveries", icon: "🚚" },
   { key: "achievements", label: "Achievements", icon: "🏅" },
 ];
 

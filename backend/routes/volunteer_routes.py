@@ -197,5 +197,49 @@ def get_location(volunteer_id):
         print(e)
         return jsonify({'message':'server error'})
 
+@volunteer.route('/get-requests/past',methods=['GET'])
+@authmiddleware
+def get_request_past():
+    try:
+        user = request.user  
+        data = []
+
+        # Delivered assignments for this volunteer
+        assignments = VolunteerAssignment.query.filter_by(
+            volunteer_id=user.id,
+            status='delivered'
+        ).all()
+
+        for assignment in assignments:
+            donation = assignment.donation_request
+            if not donation or donation.status != 'completed':
+                continue
+
+            food = donation.food_item  # ✅ directly via relationship
+            if not food:
+                continue
+
+            images = FoodImage.query.filter_by(food_id=food.id).all()
+            image_urls = [img.image_url for img in images]
+
+            data.append({
+                'assignment_id': assignment.id,
+                'donation_id': donation.id,
+                'food_id': food.id,
+                'title': food.title,
+                'description': food.description,
+                'quantity': food.quantity,
+                'pickup': food.location,
+                'drop': donation.receiver_location,
+                'delivered_at': assignment.delivered_at,
+                'images': image_urls
+            })
+
+        return jsonify({'message': 'Success', 'data': data})
+
+    except Exception as e:
+        print("Error in get_request_past:", e)
+        return jsonify({'message': 'server error'}), 500
+
 
 

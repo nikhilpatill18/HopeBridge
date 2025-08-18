@@ -50,7 +50,7 @@ export default function VolunteerSidebar({ isOpen, onClose }) {
                 className="hover:text-green-600 flex items-center gap-3"
               >
                 <HiClipboardList className={iconClass} />
-                <span>Active Deliveries</span>
+                <span>Past Deliveries</span>
               </Link>
               <Link
                 to="/volunteer-profile"

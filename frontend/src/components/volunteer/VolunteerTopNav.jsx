@@ -1,6 +1,6 @@
 // TopNav.jsx (shared top navigation component for both Volunteer and Donor)
 import React from "react";
-import VolunteerNotification from "../../pages/Volunteer/VolunteerNotification";
+import VolunteerNotification from "../../pages/volunteer/VolunteerNotification";
 
 export default function TopNav({ onMenuToggle, notifications, onMarkRead }) {
   return (
