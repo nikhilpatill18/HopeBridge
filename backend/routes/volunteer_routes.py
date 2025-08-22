@@ -25,7 +25,8 @@ def get_request():
         result = []
 
         requests = DonationRequest.query.filter_by(status='accepted').all()
-        is_active=VolunteerAssignment.query.filter_by(volunteer_id=user.id).filter(or_(VolunteerAssignment.status=='accepted')).first()
+        is_active=VolunteerAssignment.query.filter_by(volunteer_id=user.id).filter(or_(VolunteerAssignment.status=='accepted',VolunteerAssignment.status=='picked_up',VolunteerAssignment.status=='on_the_way')).first()
+        print(is_active)
         for req in requests:
             foodData = FoodItem.query.get(req.food_id)
             if not foodData:
@@ -45,7 +46,7 @@ def get_request():
                 'status':foodData.status,
             })
 
-        return jsonify({'message': 'Success', 'data': result,                'is_active':True if is_active else False})    
+        return jsonify({'message': 'Success', 'data': result,'is_active':True if is_active else False})    
     except Exception as e:
         print(e)
         return jsonify({'message':'server error'}),500

@@ -1,11 +1,62 @@
 import React from 'react'
-import { FaUtensils, FaHandHoldingHeart, FaHome } from "react-icons/fa";
+import { FaUtensils, FaHandHoldingHeart, FaHome, FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 import TestimonialsCarousel from "./TestimonialCarousels";
 import home from '../assets/home.jpg';
 import donor from '../assets/donor.jpg';
 import receiver from '../assets/receiver.jpg';
 import volunteer from '../assets/volunteer.jpg';
+
 const Home = () => {
+  // Team members data - Replace with actual information
+  const teamMembers = [
+    {
+      id: 1,
+      name: "Patil Nikhil",
+      role: "Full Stack Developer",
+      description: "Led backend development and database architecture",
+      avatar: "https://tse1.mm.bing.net/th/id/OIP.urwIGYPRiL7jU9nXhm2_0gHaHa?pid=Api&P=0&h=180",
+      github: "https://github.com/nikhilpatill18",
+      linkedin: "https://linkedin.com/in/johnsmith",
+    },
+    {
+      id: 2,
+      name: "Jay Mistry",
+      role: "Backend Developer",
+      description: "Built API endpoints and server infrastructure",
+
+      avatar: "https://tse1.mm.bing.net/th/id/OIP.urwIGYPRiL7jU9nXhm2_0gHaHa?pid=Api&P=0&h=180",
+      github: "https://github.com/JayMistry0612",
+      linkedin: "https://linkedin.com/in/sarahjohnson",
+    },
+    {
+      id: 3,
+      name: "Devpriya Morakhiya",
+      role: "Frontend Developer",
+      description: "Designed user interface and user experience",
+      avatar: "https://tse1.mm.bing.net/th/id/OIP.urwIGYPRiL7jU9nXhm2_0gHaHa?pid=Api&P=0&h=180",
+      github: "https://github.com/devpriya71",
+      linkedin: "https://linkedin.com/in/mikechen",
+    },
+    {
+      id: 4,
+      name: "Heli Suthar",
+      role: "UI/UX Designer",
+      description: "Created designs and improved user experience",
+      avatar: "https://tse1.mm.bing.net/th/id/OIP.urwIGYPRiL7jU9nXhm2_0gHaHa?pid=Api&P=0&h=180",
+      github: "https://github.com/HeliS27",
+      linkedin: "https://linkedin.com/in/emilydavis",
+    },
+    {
+      id: 5,
+      name: "Krish Dobariya",
+      role: "PPT Manager",
+      description: "Coordinated with team to create the ppt",
+      avatar: "https://tse1.mm.bing.net/th/id/OIP.urwIGYPRiL7jU9nXhm2_0gHaHa?pid=Api&P=0&h=180",
+      github: "https://github.com/KrishDobariya14",
+      linkedin: "https://linkedin.com/in/alexrodriguez",
+    }
+  ];
+
   return (
     <div>
         <section
@@ -308,6 +359,84 @@ const Home = () => {
 </section>
 
 <TestimonialsCarousel/>
+
+{/* Team/Contributors Section */}
+<section className="bg-gray-50 py-16 px-4 md:px-8">
+  <div className="max-w-6xl mx-auto">
+    <div className="text-center mb-12">
+      <h2 className="text-3xl md:text-4xl font-extrabold text-gray-800 mb-4">
+        Meet Our <span className="text-green-500">Team</span>
+      </h2>
+      <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+        The passionate developers and designers who brought this vision to life, working together to create a platform that makes a real difference in our community.
+      </p>
+    </div>
+    
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+      {teamMembers.map((member) => (
+        <div key={member.id} className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 text-center group hover:scale-105 transform transition-transform">
+          {/* Avatar */}
+          <div className="relative mx-auto w-24 h-24 mb-4">
+            <img
+              src={member.avatar}
+              alt={member.name}
+              className="w-full h-full rounded-full object-cover border-4 border-green-100 group-hover:border-green-300 transition-colors"
+            />
+            <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+          </div>
+          
+          {/* Name and Role */}
+          <h3 className="font-bold text-xl text-gray-800 mb-1">{member.name}</h3>
+          <p className="text-green-600 font-semibold mb-2">{member.role}</p>
+          <p className="text-gray-600 text-sm mb-4 leading-relaxed">{member.description}</p>
+          
+          {/* Social Links */}
+          <div className="flex justify-center space-x-3">
+            <a 
+              href={member.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-800 hover:text-white transition-colors"
+            >
+              <FaGithub className="w-4 h-4" />
+            </a>
+            <a 
+              href={member.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors"
+            >
+              <FaLinkedin className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+    
+    {/* Team Message */}
+    <div className="mt-12 text-center">
+      <div className="bg-white rounded-2xl shadow-lg p-8 max-w-3xl mx-auto">
+        <div className="flex items-center justify-center mb-4">
+          <div className="bg-green-100 rounded-full p-3">
+            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+            </svg>
+          </div>
+        </div>
+        <h3 className="text-2xl font-bold text-gray-800 mb-3">Built with Purpose</h3>
+        <p className="text-gray-600 text-lg leading-relaxed">
+          This project was created with the belief that technology can solve real-world problems. 
+          We're committed to reducing food waste and hunger in our communities, one meal at a time. 
+          Thank you for being part of this journey.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
     </div>
   )
 }

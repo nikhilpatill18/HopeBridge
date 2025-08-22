@@ -244,7 +244,7 @@ def get_user_stats():
 
             total_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id).count()
             active_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id,VolunteerAssignment.status=='accepted').count()
-            past_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id,VolunteerAssignment.status=='completed').count()
+            past_donations = VolunteerAssignment.query.filter(VolunteerAssignment.volunteer_id==user.id,VolunteerAssignment.status=='delivered').count()
 
             print(f"Volunteer stats - Total: {total_donations}, Active: {active_donations}, Past: {past_donations}")
 

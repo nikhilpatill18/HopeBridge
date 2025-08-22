@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,Link } from "react-router-dom";
 import { Heart, Home, Plus, Inbox, User, LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import axios from "axios";
@@ -57,7 +57,7 @@ export default function DonorSidebar({ isOpen, onClose }) {
             <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
               <Heart className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-bold">HopeBridge</h2>
+            <Link to={'/'} className="text-lg font-bold">HopeBridge</Link>
           </div>
           <button 
             onClick={onClose}

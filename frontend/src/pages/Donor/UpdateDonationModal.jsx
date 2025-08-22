@@ -155,22 +155,6 @@ export default function UpdateDonationModal({ isOpen, onClose, donation, onUpdat
               </select>
             </div>
 
-            {/* Status */}
-            <div>
-              <label htmlFor="status" className="block font-medium text-gray-700">
-                Status
-              </label>
-              <select
-                id="status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="mt-1 block w-full border border-gray-300 rounded-lg p-2 bg-white focus:ring-green-500 focus:border-green-500"
-              >
-                <option>Active</option>
-                <option>PickedUp</option>
-                <option>Cancelled</option>
-              </select>
-            </div>
 
            
           <div className="flex justify-end gap-3 mt-4">

@@ -32,8 +32,8 @@ export default function VolunteerDashboard() {
           'Authorization':`Bearer ${localStorage.getItem('accessToken')}`
         }
       })      
-      if(response.status==200){
-        setisActive(response.data)
+      if(response.status==200){        
+        setisActive(response.data.is_active)
         setDeliveries(response.data.data)
       }
     } catch (error) {
@@ -42,7 +42,7 @@ export default function VolunteerDashboard() {
       
     }
   }
-  const handleAcceptrequest=async(id)=>{
+  const handleAcceptrequest=async(id)=>{    
     if(is_active){
       alert('First complete the assigned delivery')
       return

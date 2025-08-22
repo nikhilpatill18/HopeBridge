@@ -20,8 +20,8 @@ export default function App() {
     <Router>
       {/* ROUTES */}
       <Routes>
-        <Route  path="/dashboard" element={<RoleRedirect/>}/>
         <Route path="/" element={<Home />} />
+        <Route  path="/dashboard" element={<RoleRedirect/>}/>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
 
