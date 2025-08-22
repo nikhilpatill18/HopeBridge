@@ -169,22 +169,17 @@ export default function ReceiverDashboard() {
     console.log(formData,selectedDonationId);
     const formdata=new FormData();
     formdata.append('food_id',selectedDonationId)
-    formdata.append('quantity',formData.peopleCount)
-    formdata.append('organization',formData.organization)
-    formdata.append('receiver_location',formData.address)
-    formdata.append('description',formData.description)
-    formdata.append('type',formData.type)
     try {
       const response=await axios.post('http://127.0.0.1:5000/api/v1/requests/send-request',formdata,{
         headers:{
           'Authorization':`Bearer ${localStorage.getItem('accessToken')}`
         }
       })
-      fetchDonation();
+      if(response.status==200){
+        fetchDonation();
+      }
     } catch (error) {
       console.log(error);
-      
-      
     }
     setModalOpen(false)
   };

@@ -8,6 +8,7 @@ from models.food_category_models import FoodCategory
 from models.users_models import User
 from models.foodimage_models import FoodImage
 from models.volunteer_assignment_models import VolunteerAssignment
+from models.orginazation import Organization
 
 
 
@@ -21,6 +22,9 @@ def create_request():
     
     try:
         user = request.user
+        user_id=user.id
+        organization_details=Organization.query.filter_by(receiver_id=user_id).first()
+
         # Prefer form-data, fallback to JSON
         form = request.form or {}
         payload = request.get_json(silent=True) or {}
@@ -35,13 +39,6 @@ def create_request():
             food_id = int(food_id_raw)
         except (TypeError, ValueError):
             return jsonify({'message': 'food_id must be an integer'}), 400
-
-        # Optional receiver location fields
-        receiver_location = get_value('receiver_location')
-        organization=get_value('organization')
-        description=get_value('description')
-        quantity=get_value('quantity')
-        type=get_value('type')
         receiver_lat_raw = 11.25
         receiver_lng_raw = 10.58
         try:
@@ -74,13 +71,12 @@ def create_request():
         donation_request = DonationRequest(
             food_id=food_item.id,
             receiver_id=user.id,
-            receiver_location=receiver_location,
+            receiver_location=organization_details.address,
             receiver_latitude=receiver_latitude,
             receiver_longitude=receiver_longitude,
-            organization=organization,
-            description=description,
-            type=type,
-            quantity=quantity  )
+            organization=organization_details.organization_name,
+            type=organization_details.type,
+            quantity=organization_details.people  )
         db.session.add(donation_request)
         db.session.commit()
 

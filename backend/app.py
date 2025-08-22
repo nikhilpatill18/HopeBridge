@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask,request,jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 import os
@@ -11,6 +11,8 @@ from models import db
 from models import Role
 from models.food_category_models import FoodCategory
 from flask_cors import CORS
+import requests
+import base64
 
 
 # Load .env variables if present
@@ -55,6 +57,50 @@ with app.app_context():
     # de=models.volunteer_assignment_models.VolunteerAssignment.query.delete()
     # db.session.query(models.volunteer_assignment_models.VolunteerAssignment).delete()
     db.session.commit()
+
+# GEMINI_API_KEY = "AIzaSyCrS2K3VoKM_kI52vYthkn9gVqn9oTw95"  # put in .env or system env
+# GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+
+# @app.route("/check-food", methods=["POST"])
+# def check_food():
+#     if "image" not in request.files:
+#         return jsonify({"error": "No image uploaded"}), 400
+
+#     img_file = request.files["image"]
+#     img_bytes = img_file.read()
+#     img_b64 = base64.b64encode(img_bytes).decode("utf-8")
+
+#     payload = {
+#         "contents": [
+#             {
+#                 "parts": [
+#                     {"text": "Is this food fresh or spoiled? Answer only 'Fresh' or 'Spoiled'."},
+#                     {
+#                         "inline_data": {
+#                             "mime_type": "image/jpeg",
+#                             "data": img_b64
+#                         }
+#                     }
+#                 ]
+#             }
+#         ]
+#     }
+
+#     headers = {"Content-Type": "application/json"}
+
+#     response = requests.post(
+#         f"{GEMINI_URL}?key={GEMINI_API_KEY}",
+#         headers=headers,
+#         json=payload
+#     )
+
+#     try:
+#         data = response.json()
+#         verdict = data["candidates"][0]["content"]["parts"][0]["text"]
+#         print(verdict)
+#         return jsonify({"result": verdict})
+#     except Exception as e:
+#         return jsonify({"error": "Failed to process", "details": str(e), "response": data}), 500
 
 # For running directly
 if __name__ == "__main__":

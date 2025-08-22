@@ -53,6 +53,34 @@ export default function AddDonationPage() {
     }
   };
 
+  const [file, setFile] = useState(null);
+  const [result, setResult] = useState("");
+
+  const handleFileChange = (e) => {
+    setFile(e.target.files[0]);
+  };
+
+  const handleUpload = async () => {
+    if (!file) {
+      alert("Please upload an image");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      const res = await axios.post("http://localhost:5000/check-food", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      console.log(res);
+      
+      setResult(res.data.result || res.data.error);
+    } catch (err) {
+      console.error(err);
+      setResult("Error checking food");
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       {/* Sidebar */}
@@ -153,17 +181,17 @@ export default function AddDonationPage() {
                 ))}
               </select>
             </div>
-
-           
-
-
             <button
               type="submit"
               className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-full font-bold shadow-lg transition"
             >
               Submit Donation
             </button>
+
+           
           </motion.form>
+            {/* <input type="file" accept="image/*" onChange={handleFileChange} />
+      <button onClick={handleUpload}>Check Freshness</button> */}
         </div>
       </main>
     </div>

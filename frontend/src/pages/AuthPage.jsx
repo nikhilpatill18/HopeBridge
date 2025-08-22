@@ -5,47 +5,60 @@ import Navbar from "../components/Navbar";  // Import Navbar component
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
-  const navigate =useNavigate()
+  const navigate = useNavigate()
 
-  const [formdata,setFormdata]=useState({email:'',password:'',fullName:'',role:''})
+  const [formdata, setFormdata] = useState({
+    email: '',
+    password: '',
+    fullName: '',
+    role: '',
+    organizationName: '',
+    organizationType: '',
+    numberOfPeople: '',
+    organizationLocation: ''
+  })
 
   // handles the login functionality
-  const handleLogin=async(e)=>{
+  const handleLogin = async(e) => {
     e.preventDefault()
     try {
-      const formData=new FormData()
-      formData.append('email',formdata.email)
-      formData.append('password',formdata.password)
-      const response=await axios.post('http://127.0.0.1:5000/api/v1/auth/login',formData)
-      if(response.status==200){
-        localStorage.setItem('accessToken',response.data.cookies)
+      const formData = new FormData()
+      formData.append('email', formdata.email)
+      formData.append('password', formdata.password)
+      const response = await axios.post('http://127.0.0.1:5000/api/v1/auth/login', formData)
+      if(response.status == 200){
+        localStorage.setItem('accessToken', response.data.cookies)
         navigate('/dashboard')
       }
     } catch (error) {
       console.log(error);
-      
-      
     }
-
   }
-  const handleSignup=async(e)=>{
+
+  const handleSignup = async(e) => {
     e.preventDefault()
     try {
-      const formData=new FormData()
-      formData.append('email',formdata.email)
-      formData.append('password',formdata.password)
-      formData.append('role',formdata.role)
-      formData.append('full_name',formdata.fullName)
-      const response=await  axios.post('http://127.0.0.1:5000/api/v1/auth/signup',formData)
-      if(response.status==200){
-        localStorage.setItem('accessToken',response.data.cookies)
-        navigate('/dashboard')
+      const formData = new FormData()
+      formData.append('email', formdata.email)
+      formData.append('password', formdata.password)
+      formData.append('role', formdata.role)
+      formData.append('full_name', formdata.fullName)
+      
+      // Add organization fields if role is Receiver
+      if(formdata.role === 'Receiver') {
+        formData.append('organization_name', formdata.organizationName)
+        formData.append('organization_type', formdata.organizationType)
+        formData.append('number_of_people', formdata.numberOfPeople)
+        formData.append('organization_location', formdata.organizationLocation)
       }
       
+      const response = await axios.post('http://127.0.0.1:5000/api/v1/auth/signup', formData)
+      if(response.status == 200){
+        localStorage.setItem('accessToken', response.data.cookies)
+        navigate('/dashboard')
+      }
     } catch (error) {
       console.log("error");
-      
-      
     }
   }
 
@@ -80,7 +93,7 @@ export default function AuthPage() {
                 type="text"
                 required
                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
-                onChange={(e)=>setFormdata({...formdata,fullName:e.target.value})}
+                onChange={(e) => setFormdata({...formdata, fullName: e.target.value})}
               />
             </div>
           )}
@@ -99,7 +112,7 @@ export default function AuthPage() {
               type="email"
               required
               className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
-              onChange={(e)=>setFormdata({...formdata,'email':e.target.value})}
+              onChange={(e) => setFormdata({...formdata, 'email': e.target.value})}
             />
           </div>
 
@@ -117,9 +130,10 @@ export default function AuthPage() {
               type="password"
               required
               className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
-              onChange={(e)=>setFormdata({...formdata,'password':e.target.value})}
+              onChange={(e) => setFormdata({...formdata, 'password': e.target.value})}
             />
           </div>
+
           {/* ROLE DROPDOWN — only in Sign Up */}
           {!isLogin && (
             <div>
@@ -134,7 +148,7 @@ export default function AuthPage() {
                 name="role"
                 required
                 className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-green-500 focus:border-green-500"
-                onChange={(e)=>setFormdata({...formdata,role:e.target.value})}
+                onChange={(e) => setFormdata({...formdata, role: e.target.value})}
               >
                 <option value="">Choose a role</option>
                 <option value="Donor">Donor</option>
@@ -144,11 +158,99 @@ export default function AuthPage() {
             </div>
           )}
 
+          {/* Organization Fields - Only show when role is Receiver */}
+          {!isLogin && formdata.role === 'Receiver' && (
+            <>
+              {/* Organization Name */}
+              <div>
+                <label
+                  htmlFor="organizationName"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Organization Name
+                </label>
+                <input
+                  id="organizationName"
+                  name="organizationName"
+                  type="text"
+                  required
+                  className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+                  onChange={(e) => setFormdata({...formdata, organizationName: e.target.value})}
+                />
+              </div>
+
+              {/* Organization Type */}
+              <div>
+                <label
+                  htmlFor="organizationType"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Organization Type
+                </label>
+                <select
+                  id="organizationType"
+                  name="organizationType"
+                  required
+                  className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-green-500 focus:border-green-500"
+                  onChange={(e) => setFormdata({...formdata, organizationType: e.target.value})}
+                >
+                  <option value="">Select organization type</option>
+                  <option value="Orphanage">Orphanage</option>
+                  <option value="Old Age Home">Old Age Home</option>
+                  <option value="NGO">NGO</option>
+                  <option value="School">School</option>
+                  <option value="Hospital">Hospital</option>
+                  <option value="Community Center">Community Center</option>
+                  <option value="Religious Organization">Religious Organization</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* Number of People */}
+              <div>
+                <label
+                  htmlFor="numberOfPeople"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Number of People in Organization
+                </label>
+                <input
+                  id="numberOfPeople"
+                  name="numberOfPeople"
+                  type="number"
+                  min="1"
+                  required
+                  className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+                  onChange={(e) => setFormdata({...formdata, numberOfPeople: e.target.value})}
+                />
+              </div>
+
+              {/* Organization Location */}
+              <div>
+                <label
+                  htmlFor="organizationLocation"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Organization Location
+                </label>
+                <input
+                  id="organizationLocation"
+                  name="organizationLocation"
+                  type="text"
+                  required
+                  placeholder="City, State/Province, Country"
+                  className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500"
+                  onChange={(e) => setFormdata({...formdata, organizationLocation: e.target.value})}
+                />
+              </div>
+            </>
+          )}
+
           {/* Submit button */}
           <button
             type="submit"
             className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-full font-bold shadow-lg transition"
-            onClick={isLogin?handleLogin:handleSignup }
+            onClick={isLogin ? handleLogin : handleSignup}
           >
             {isLogin ? "Login" : "Sign Up"}
           </button>

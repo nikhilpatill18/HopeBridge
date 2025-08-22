@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: d6a8f2c38706
+Revision ID: f862af61e8b5
 Revises: 
-Create Date: 2025-08-18 23:15:09.094196
+Create Date: 2025-08-22 16:09:04.716545
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'd6a8f2c38706'
+revision = 'f862af61e8b5'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -65,6 +65,16 @@ def upgrade():
     sa.Column('longitude', sa.Float(), nullable=True),
     sa.Column('timestamp', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['volunteer_id'], ['user.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('organization',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('receiver_id', sa.Integer(), nullable=True),
+    sa.Column('organization_name', sa.String(length=200), nullable=False),
+    sa.Column('type', sa.String(length=100), nullable=False),
+    sa.Column('people', sa.Integer(), nullable=False),
+    sa.Column('address', sa.String(length=300), nullable=False),
+    sa.ForeignKeyConstraint(['receiver_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('donation_request',
@@ -125,6 +135,7 @@ def downgrade():
     op.drop_table('food_image')
     op.drop_table('donation_status')
     op.drop_table('donation_request')
+    op.drop_table('organization')
     op.drop_table('location_track')
     op.drop_table('food_item')
     op.drop_table('user')

@@ -7,6 +7,7 @@ import cloudinary
 import cloudinary.uploader
 from models.users_models import User
 from models.roles_models import Role
+from models.orginazation import Organization
 import datetime
 
 
@@ -47,6 +48,11 @@ def signup():
         password=request.form.get('password')
         role=request.form.get('role')
         profile_photo=request.files.get('profile_photo')
+        if role=='Receiver':
+            org_name=request.form.get('organization_name')
+            org_type=request.form.get('organization_type')
+            no_of_people=request.form.get('number_of_people')
+            org_location=request.form.get('organization_location')
         profile_photo_url=None
         if profile_photo:
             upload_result=cloudinary.uploader.upload(profile_photo)
@@ -58,6 +64,9 @@ def signup():
         user=User(full_name=full_name,email=email,password=hashedpassword,role_id=role_id,last_login=datetime.datetime.utcnow(),profile_photo=profile_photo_url)
         db.session.add(user)
         db.session.flush()
+        if role=='Receiver':
+            organization=Organization(receiver_id=user.id,organization_name=org_name,type=org_type,people=no_of_people,address=org_location)
+            db.session.add(organization)
         if not user:
             return jsonify({'message':'Server error not able to create the user'}),500
         accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)
