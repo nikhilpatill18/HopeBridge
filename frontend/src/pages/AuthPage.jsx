@@ -28,27 +28,29 @@ export default function AuthPage() {
     }
 
   }
-  const handleSignup=async(e)=>{
-    e.preventDefault()
-    try {
-      const formData=new FormData()
-      formData.append('email',formdata.email)
-      formData.append('password',formdata.password)
-      formData.append('role',formdata.role)
-      formData.append('full_name',formdata.fullName)
-      const response=await  axios.post('http://127.0.0.1:5000/api/v1/auth/signup',formData)
-      if(response.status==200){
-        localStorage.setItem('accessToken',response.data.cookies)
-        navigate('/dashboard')
-      }
-      
-    } catch (error) {
-      console.log("error");
-      
-      
-    }
-  }
+const handleSignup = async (e) => {
+  e.preventDefault();
+  try {
+    const formData = new FormData();
+    formData.append("email", formdata.email);
+    formData.append("password", formdata.password);
+    formData.append("role", formdata.role);
+    formData.append("full_name", formdata.fullName);
 
+    const response = await axios.post(
+      "http://127.0.0.1:5000/api/v1/auth/signup",
+      formData
+    );
+
+    if (response.status === 200) {
+      alert("Signup successful! Please check your email for OTP.");
+      navigate("/verify-email", { state: { email: formdata.email } });
+    }
+  } catch (error) {
+    console.log(error);
+    alert(error.response?.data?.message || "Signup failed");
+  }
+};
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
       <Navbar /> {/* Include Navbar at the top */}

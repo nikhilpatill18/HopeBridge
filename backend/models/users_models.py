@@ -10,3 +10,4 @@ class User(db.Model):
     join_date = db.Column(db.DateTime, default=datetime.utcnow)
     is_verified = db.Column(db.Boolean, default=False)
     last_login = db.Column(db.DateTime)
+    is_verified = db.Column(db.Boolean, default=False)   # 🔑 new

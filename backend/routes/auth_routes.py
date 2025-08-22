@@ -8,11 +8,12 @@ import cloudinary.uploader
 from models.users_models import User
 from models.roles_models import Role
 import datetime
-
+from flask_mail import Mail, Message
+import random
 
 auth_user=Blueprint('auth_user',__name__,url_prefix='/api/v1/auth')
 
-
+mail = Mail()
 # middleware
 
 def authmiddleware(f):
@@ -42,59 +43,140 @@ def signup():
         api_secret=current_app.config['CLOUD_API_SECRET']
     )
     try:
-        full_name=request.form.get('full_name')
-        email=request.form.get('email')
-        password=request.form.get('password')
-        role=request.form.get('role')
-        profile_photo=request.files.get('profile_photo')
-        profile_photo_url=None
+        full_name = request.form.get('full_name')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        role = request.form.get('role')
+        profile_photo = request.files.get('profile_photo')
+        profile_photo_url = None
         if profile_photo:
-            upload_result=cloudinary.uploader.upload(profile_photo)
-            profile_photo_url=upload_result['url']
-        
-        role_id=Role.query.filter_by(name=role).first().id
-        hashedpassword=generate_password_hash(password=password)
-        print(hashedpassword)
-        user=User(full_name=full_name,email=email,password=hashedpassword,role_id=role_id,last_login=datetime.datetime.utcnow(),profile_photo=profile_photo_url)
+            upload_result = cloudinary.uploader.upload(profile_photo)
+            profile_photo_url = upload_result['url']
+
+        # Only allow Gmail
+        if not email.endswith("@gmail.com"):
+            return jsonify({"message": "Please use a valid Gmail address"}), 400
+
+        # Check if email already exists
+        existing_user = User.query.filter_by(email=email).first()
+        if existing_user:
+            return jsonify({"message": "Email already exists"}), 400
+
+        role_id = Role.query.filter_by(name=role).first().id
+        hashedpassword = generate_password_hash(password=password)
+
+        # Create user as unverified
+        user = User(
+            full_name=full_name,
+            email=email,
+            password=hashedpassword,
+            role_id=role_id,
+            last_login=datetime.datetime.utcnow(),
+            profile_photo=profile_photo_url,
+            is_verified=False
+        )
         db.session.add(user)
-        db.session.flush()
-        if not user:
-            return jsonify({'message':'Server error not able to create the user'}),500
-        accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)
-},current_app.config['SECRET_KEY'],algorithm='HS256')
-        response=make_response(jsonify({'message':'User created successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email},'cookies':accessToken}),200)
-        response.set_cookie('accessToken',accessToken,httponly=True,secure=False)
         db.session.commit()
-        return response
+
+        # Generate 6-digit OTP
+        otp = str(random.randint(100000, 999999))
+        current_app.config.setdefault("OTP_STORE", {})
+        current_app.config["OTP_STORE"][email] = otp
+
+        # Send OTP email
+        msg = Message(
+            "Verify Your Email",
+            sender=current_app.config['MAIL_USERNAME'],
+            recipients=[email]
+        )
+        msg.body = f"Hello {full_name},\n\nYour verification OTP is {otp}. It expires in 5 minutes."
+        mail.send(msg)
+
+        return jsonify({"message": "User created successfully. Please verify your email with the OTP sent."}), 200
+
     except Exception as e:
         print(e)
-        return jsonify({'message':'server error '}),500
+        db.session.rollback()
+        return jsonify({'message':'server error'}), 500
+    
+    
+@auth_user.route('/verify-email', methods=['POST'])
+def verify_email():
+    try:
+        data = request.get_json()
+        email = data.get("email")
+        otp = data.get("otp")
+
+        stored_otp = current_app.config.get("OTP_STORE", {}).get(email)
+        if not stored_otp:
+            return jsonify({"message": "No OTP found, request a new one"}), 400
+        if stored_otp != otp:
+            return jsonify({"message": "Invalid OTP"}), 400
+
+        user = User.query.filter_by(email=email).first()
+        if not user:
+            return jsonify({"message": "User not found"}), 404
+
+        user.is_verified = True
+        db.session.commit()
+
+        # Remove OTP from memory
+        current_app.config["OTP_STORE"].pop(email, None)
+
+        return jsonify({"message": "Email verified successfully"}), 200
+
+    except Exception as e:
+        print(e)
+        return jsonify({"message": "server error"}), 500
+    
+ 
+
 
 
 @auth_user.route('/login',methods=['POST'])
 def login():
     try:
-        email=request.form.get('email')
-        password=request.form.get('password')
-        user=User.query.filter_by(email=email).first()
+        email = request.form.get('email')
+        password = request.form.get('password')
+        user = User.query.filter_by(email=email).first()
         if not user:
-            return jsonify({'message':'User not found enter correct email'}),404
-        checkPass=check_password_hash(user.password,password)
+            return jsonify({'message':'User not found, enter correct email'}), 404
+
+        # Only verified users can login
+        if not user.is_verified:
+            return jsonify({"message": "Please verify your email first"}), 403
+
+        checkPass = check_password_hash(user.password, password)
         if not checkPass:
-            return jsonify({'message':'Unauthorized request'}),401
-        role=Role.query.get(user.role_id).name
-        accessToken=jwt.encode({'user_id':user.id,'role':role,'exp':datetime.datetime.utcnow()+datetime.timedelta(hours=1)},
-        current_app.config['SECRET_KEY'],
-        algorithm='HS256')
-        user.last_login=datetime.datetime.utcnow()
+            return jsonify({'message':'Unauthorized request'}), 401
+
+        role = Role.query.get(user.role_id).name
+        accessToken = jwt.encode({
+            'user_id': user.id,
+            'role': role,
+            'exp': datetime.datetime.utcnow() + datetime.timedelta(hours=1)
+        }, current_app.config['SECRET_KEY'], algorithm='HS256')
+
+        user.last_login = datetime.datetime.utcnow()
         db.session.commit()
-        response=make_response(jsonify({"message":'login successfully','data':{'user_id':user.id,'full_name':user.full_name,'join_date':user.join_date,'profile_photo':user.profile_photo,'email':user.email},'cookies':accessToken}),200)
-        response.set_cookie('accessToken',accessToken,httponly=False,secure=True)
+
+        response = make_response(jsonify({
+            "message": 'Login successfully',
+            'data': {
+                'user_id': user.id,
+                'full_name': user.full_name,
+                'join_date': user.join_date,
+                'profile_photo': user.profile_photo,
+                'email': user.email
+            },
+            'cookies': accessToken
+        }), 200)
+        response.set_cookie('accessToken', accessToken, httponly=False, secure=True)
         return response
+
     except Exception as e:
         print(e)
-        return jsonify({'message':'server  error'}),500
-    
+        return jsonify({'message':'server error'}), 500
 
 
 @auth_user.route('/logout')
