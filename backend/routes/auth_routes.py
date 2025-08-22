@@ -9,6 +9,7 @@ from models.users_models import User
 from models.roles_models import Role
 from models.orginazation import Organization
 import datetime
+from models.certificates_model import Certificate
 
 
 auth_user=Blueprint('auth_user',__name__,url_prefix='/api/v1/auth')
@@ -333,3 +334,16 @@ def debug_donations():
     except Exception as e:
         print(f"Error in debug_donations: {e}")
         return jsonify({'message': 'server error'}), 500
+    
+
+@auth_user.route("/certificate", methods=["GET"])
+@authmiddleware
+def get_certificates():
+    try:
+        user=request.user
+        certs = Certificate.query.filter_by(user_id=user.id).all()
+        print(certs)
+        return jsonify({'data':[{"id": c.id, "title": c.title, "url": c.url, "issued_at": c.issued_at} for c in certs]})
+    except Exception as e:
+        print(e)
+        return jsonify({'message':'server error'}),500

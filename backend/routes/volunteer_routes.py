@@ -7,9 +7,11 @@ from models.food_item_models import FoodItem
 from models.food_category_models import FoodCategory
 from models.foodimage_models import FoodImage
 from models.location_track_models import LocationTrack
+from models.users_models import User
 from routes.auth_routes import authmiddleware
 from datetime import datetime
 from sqlalchemy import or_
+from constants.certificate import generate_certificate_image,check_donor_certificate,check_volunteer_certificate
 
 
 
@@ -132,6 +134,15 @@ def update_status(request_id):
             assignment.delivered_at=datetime.utcnow()
             food_data.status='inactive'
             donation_request.status='completed'
+            volunteer = User.query.get(assignment.volunteer_id)
+            donor = User.query.get(food_data.donor_id)
+            db.session.flush()
+            # Check for volunteer certificate
+            cert = check_volunteer_certificate(volunteer)
+
+                # Check for donor certificate
+            donor_cert = check_donor_certificate(donor)
+            
         assignment.status=status
         db.session.commit()
         return jsonify({'message':'status updated success fully'}),200

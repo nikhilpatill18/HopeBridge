@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from 'axios'
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";  // Import Navbar component
+import { toast } from "react-toastify";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -28,10 +29,11 @@ export default function AuthPage() {
       const response = await axios.post('http://127.0.0.1:5000/api/v1/auth/login', formData)
       if(response.status == 200){
         localStorage.setItem('accessToken', response.data.cookies)
+        toast.success('login successfull')
         navigate('/dashboard')
       }
     } catch (error) {
-      console.log(error);
+      toast.error('something Please try again')
     }
   }
 
@@ -55,6 +57,7 @@ export default function AuthPage() {
       const response = await axios.post('http://127.0.0.1:5000/api/v1/auth/signup', formData)
       if(response.status == 200){
         localStorage.setItem('accessToken', response.data.cookies)
+        toast.success('signup successfully')
         navigate('/dashboard')
       }
     } catch (error) {

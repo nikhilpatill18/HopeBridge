@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import  DonorSidebar from '../../components/Donor/DonorSidebar'
 import TopNav from "../../components/Donor/DonorTopNav";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 export default function AddDonationPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -39,6 +40,7 @@ export default function AddDonationPage() {
     } else {
       console.log(title, quantity, description, location, status, category, date);
       await axios.post("http://localhost:5000/api/v1/requests/donations",{title, quantity, description,location, status,category, date},{ headers: { 'Authorization': `Bearer ${localStorage.getItem('accessToken') }` } });
+      toast.success('Addedd successgully')
       alert("All required fields are filled!");
       // Optionally clear form here
       setTitle("");

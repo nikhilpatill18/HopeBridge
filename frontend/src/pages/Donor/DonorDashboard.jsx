@@ -5,22 +5,47 @@ import TopNav from "../../components/Donor/DonorTopNav";
 import DonationGrid from "./DonationGrid";
 import UpdateDonationModal from "./UpdateDonationModal";
 import axios from "axios";
+import { Download } from "lucide-react";
 
-const badges = [
-  { id: 1, name: "Impact Star", icon: "🌟" },
-  { id: 2, name: "Kindness Champ", icon: "🏅" },
-];
-
-const savedLocations = [
-  { id: 1, label: "Home", address: "123 Green St" },
-  { id: 2, label: "Hostel", address: "456 Hope Ave" },
-];
+const handleDownload = async (url, title) => {
+  try {
+    // Method 1: For same-origin images or when CORS is properly configured
+    const response = await fetch(url);
+    const blob = await response.blob();
+    
+    // Create download link
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    
+    // Extract file extension from URL or default to jpg
+    const extension = url.split('.').pop() || 'jpg';
+    link.download = `${title}.${extension}`;
+    
+    // Trigger download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Clean up
+    window.URL.revokeObjectURL(downloadUrl);
+    
+  } catch (error) {
+    console.error('Download failed:', error);
+    
+    // Fallback method: Open in new tab
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.download = `${title}.jpg`;
+    link.click();
+  }
+};
 
 const dashboardCards = [
   { key: "active", label: "Active Donations", icon: "🚚" },
   { key: "past", label: "Past Donations", icon: "📜" },
   { key: "certificates", label: "Certificates", icon: "🏅" },
-  { key: "locations", label: "Saved Locations", icon: "📍" },
 ];
 
 
@@ -130,42 +155,53 @@ function PastDonationsSection({ onUpdateDonation, onDeleteDonation }) {
 }
 
 function CertificatesSection() {
+  const [certificate,setcertificate]=useState([])
+  const fetchCertificate=async()=>{
+    try {
+      const response=await axios.get('http://127.0.0.1:5000/api/v1/auth/certificate',{headers:{
+        'Authorization':`Bearer ${localStorage.getItem('accessToken')}`
+      }})
+      console.log(response);
+      
+      if(response.status==200){
+        setcertificate( response.data.data)
+      }
+    } catch (error) {
+      console.log(error);
+      
+    }
+  }
+  useEffect(()=>{
+    fetchCertificate()
+  },[])
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-wrap gap-4"
-    >
-      {badges.map(({ id, icon, name }) => (
-        <div
-          key={id}
-          className="bg-yellow-100 rounded-lg p-4 shadow w-20 flex flex-col items-center hover:shadow-lg transition"
+            <motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  className="flex flex-wrap gap-4"
+>
+  <div className="grid grid-cols-2 gap-4">
+    {certificate.map(cert => (
+      <div key={cert.id} className="p-4 border rounded shadow relative group">
+        <img src={cert.url} alt={cert.title} className="w-full h-auto" />
+        <p className="mt-2 text-center font-bold">{cert.title}</p>
+        
+        {/* Download Button */}
+        <button
+          onClick={() => handleDownload(cert.url, cert.title)}
+          className="absolute top-2 right-2 bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+          title={`Download ${cert.title}`}
         >
-          <span className="text-2xl">{icon}</span>
-          <p className="mt-1 font-semibold text-yellow-700 text-center text-xs">
-            {name}
-          </p>
-        </div>
-      ))}
-    </motion.div>
+          <Download size={16} />
+        </button>
+      </div>
+    ))}
+  </div>
+</motion.div>
   );
 }
 
-function SavedLocationsSection() {
-  return (
-    <ul className="space-y-3">
-      {savedLocations.map(({ id, label, address }) => (
-        <li
-          key={id}
-          className="bg-white/70 backdrop-blur rounded-md p-3 shadow border border-gray-300 hover:shadow-lg transition"
-        >
-          <p className="font-semibold text-green-800">{label}</p>
-          <p className="text-gray-700 text-sm">{address}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+
 
 // Main component
 export default function DonorDashboard() {
@@ -237,8 +273,6 @@ export default function DonorDashboard() {
         );
       case "certificates":
         return <CertificatesSection />;
-      case "locations":
-        return <SavedLocationsSection />;
       default:
         return null;
     }
@@ -255,7 +289,6 @@ export default function DonorDashboard() {
       <main className="md:ml-64 flex-1 h-screen overflow-y-auto px-3 sm:px-6 pt-6 flex flex-col">
         {/* Top Navigation */}
         <TopNav onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
-
         {/* Dashboard Cards */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-
+import {ToastContainer} from 'react-toastify'
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
@@ -40,7 +40,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   if (loading) return <div>Loading...</div>;
   if (!authorized) return <Navigate to="/auth" replace />;
 
-  return children;
+  return <div >
+    <ToastContainer position="top-right"/>
+      {children}
+  </div>
 };
 
 export default ProtectedRoute;

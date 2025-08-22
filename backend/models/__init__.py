@@ -9,3 +9,4 @@ from .location_track_models import LocationTrack
 from .roles_models import Role
 from .volunteer_assignment_models import VolunteerAssignment
 from .food_category_models import FoodCategory
+from .certificates_model import Certificate
