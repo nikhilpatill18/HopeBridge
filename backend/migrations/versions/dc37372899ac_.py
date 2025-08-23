@@ -1,14 +1,8 @@
 """empty message
 
-<<<<<<<< HEAD:backend/migrations/versions/f862af61e8b5_.py
-Revision ID: f862af61e8b5
+Revision ID: dc37372899ac
 Revises: 
-Create Date: 2025-08-22 16:09:04.716545
-========
-Revision ID: 9dd6fdb54d72
-Revises: 
-Create Date: 2025-08-16 22:30:22.823082
->>>>>>>> c5b26b0d747846b8c3d8c3ae47d2b60ed68958b8:backend/migrations/versions/9dd6fdb54d72_.py
+Create Date: 2025-08-23 09:29:17.980428
 
 """
 from alembic import op
@@ -16,11 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-<<<<<<<< HEAD:backend/migrations/versions/f862af61e8b5_.py
-revision = 'f862af61e8b5'
-========
-revision = '9dd6fdb54d72'
->>>>>>>> c5b26b0d747846b8c3d8c3ae47d2b60ed68958b8:backend/migrations/versions/9dd6fdb54d72_.py
+revision = 'dc37372899ac'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -51,6 +41,15 @@ def upgrade():
     sa.ForeignKeyConstraint(['role_id'], ['role.id'], ),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('email')
+    )
+    op.create_table('certificate',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('title', sa.String(length=255), nullable=False),
+    sa.Column('url', sa.String(length=500), nullable=False),
+    sa.Column('issued_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),
+    sa.PrimaryKeyConstraint('id')
     )
     op.create_table('food_item',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -148,6 +147,7 @@ def downgrade():
     op.drop_table('organization')
     op.drop_table('location_track')
     op.drop_table('food_item')
+    op.drop_table('certificate')
     op.drop_table('user')
     op.drop_table('role')
     op.drop_table('food_category')

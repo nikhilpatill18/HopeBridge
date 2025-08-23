@@ -82,7 +82,7 @@ def signup():
             is_verified=False
         )
         db.session.add(user)
-        db.session.commit()
+        db.session.flush()
         if role=='Receiver':
             organization=Organization(receiver_id=user.id,organization_name=org_name,type=org_type,people=no_of_people,address=org_location)
             db.session.add(organization)
@@ -99,6 +99,7 @@ def signup():
         )
         msg.body = f"Hello {full_name},\n\nYour verification OTP is {otp}. It expires in 5 minutes."
         mail.send(msg)
+        db.session.commit()
 
         return jsonify({"message": "User created successfully. Please verify your email with the OTP sent."}), 200
 

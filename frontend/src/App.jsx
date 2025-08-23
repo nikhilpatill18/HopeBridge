@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home"; //Home Page
+import EatRightTips from "./pages/EatRightTips";
 import AuthPage from "./pages/AuthPage"; // your login/sign-up page
 import VerifyEmail from "./pages/VerifyEmail"; // Email verification page
 import Donor from "./pages/Donor/DonorDashboard"; // Donor Dashboard
@@ -26,7 +27,8 @@ export default function App() {
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
 
-        <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
+  <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
+  <Route path="/health-tips" element={<EatRightTips />} />
 
         {/* donor side routes */}
         <Route path="/donor-dashboard" element={<ProtectedRoute allowedRoles={'Donor'}><Donor/></ProtectedRoute>} />

@@ -7,6 +7,7 @@ from config import Config
 from routes.auth_routes import auth_user
 from routes.donor_routes import donation_requests
 from routes.volunteer_routes import volunteer
+from routes.health_tips_routes import health_tips
 from models import db
 from models import Role
 from models.food_category_models import FoodCategory
@@ -49,6 +50,7 @@ CORS(app)
 app.register_blueprint(auth_user,url_prefix='/api/v1/auth')
 app.register_blueprint(donation_requests, url_prefix='/api/v1/requests')
 app.register_blueprint(volunteer, url_prefix='/api/v1/volunteer')
+app.register_blueprint(health_tips, url_prefix='/api/v1')
 
 # Import models after db is initialized to avoid circular import
 import models
