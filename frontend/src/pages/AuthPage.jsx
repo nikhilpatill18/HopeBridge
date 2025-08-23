@@ -44,6 +44,12 @@ const handleSignup = async (e) => {
     formData.append("password", formdata.password);
     formData.append("role", formdata.role);
     formData.append("full_name", formdata.fullName);
+    if(formdata.role === 'Receiver') {
+        formData.append('organization_name', formdata.organizationName)
+        formData.append('organization_type', formdata.organizationType)
+        formData.append('number_of_people', formdata.numberOfPeople)
+        formData.append('organization_location', formdata.organizationLocation)
+      }
 
     const response = await axios.post(
       "http://127.0.0.1:5000/api/v1/auth/signup",
