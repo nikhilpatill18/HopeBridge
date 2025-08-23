@@ -1,8 +1,14 @@
 """empty message
 
+<<<<<<<< HEAD:backend/migrations/versions/f862af61e8b5_.py
 Revision ID: f862af61e8b5
 Revises: 
 Create Date: 2025-08-22 16:09:04.716545
+========
+Revision ID: 9dd6fdb54d72
+Revises: 
+Create Date: 2025-08-16 22:30:22.823082
+>>>>>>>> c5b26b0d747846b8c3d8c3ae47d2b60ed68958b8:backend/migrations/versions/9dd6fdb54d72_.py
 
 """
 from alembic import op
@@ -10,7 +16,11 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
+<<<<<<<< HEAD:backend/migrations/versions/f862af61e8b5_.py
 revision = 'f862af61e8b5'
+========
+revision = '9dd6fdb54d72'
+>>>>>>>> c5b26b0d747846b8c3d8c3ae47d2b60ed68958b8:backend/migrations/versions/9dd6fdb54d72_.py
 down_revision = None
 branch_labels = None
 depends_on = None

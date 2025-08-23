@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home"; //Home Page
 import AuthPage from "./pages/AuthPage"; // your login/sign-up page
+import VerifyEmail from "./pages/VerifyEmail"; // Email verification page
 import Donor from "./pages/Donor/DonorDashboard"; // Donor Dashboard
 import DonorProfile from "./pages/Donor/DonorProfile";
 import RequestsPage from "./pages/Donor/RequestsPage";
@@ -23,6 +24,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route  path="/dashboard" element={<RoleRedirect/>}/>
         <Route path="/auth" element={<AuthPage />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+
         <Route path="/about" element={<h1 className="p-6 text-2xl">About Page</h1>} />
 
         {/* donor side routes */}

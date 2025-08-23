@@ -13,14 +13,22 @@ from models.food_category_models import FoodCategory
 from flask_cors import CORS
 import requests
 import base64
+from flask_mail import Mail
+
 
 
 # Load .env variables if present
 load_dotenv()
 
+
+
 # Initialize extensions (without app yet)
 # db=SQLAlchemy()
 migrate = Migrate()
+
+
+mail = Mail()
+
 
 # Create Flask app
 app = Flask(__name__)
@@ -33,6 +41,7 @@ app.config['SECRET_KEY']='foodonationapp'
 # Initialize extensions with app
 db.init_app(app)
 migrate.init_app(app, db)
+mail.init_app(app)
 CORS(app)
 
 # blue print
