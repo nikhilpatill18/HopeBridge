@@ -11,6 +11,7 @@ from models.orginazation import Organization
 import datetime
 from flask_mail import Mail, Message
 import random
+from models.certificates_model import Certificate
 
 auth_user=Blueprint('auth_user',__name__,url_prefix='/api/v1/auth')
 
@@ -390,6 +391,7 @@ def me():
 @authmiddleware
 def debug_donations():
     """Debug route to check donations in database"""
+    print("hello")
     try:
         user = request.user
         from models.food_item_models import FoodItem
@@ -414,4 +416,17 @@ def debug_donations():
         }), 200
     except Exception as e:
         print(f"Error in debug_donations: {e}")
+        return jsonify({'message': 'server error'}), 500
+    
+@auth_user.route("/certificate", methods=["GET"])
+@authmiddleware
+def get_certificates():
+    try:
+        user=request.user
+        certs = Certificate.query.filter_by(user_id=user.id).all()
+        print(certs)
+        return jsonify({'data':[{"id": c.id, "title": c.title, "url": c.url, "issued_at": c.issued_at} for c in certs]})
+    except Exception as e:
+        print(e)
+        return jsonify({'message':'server error'}),500
         return jsonify({'message': 'server error'}), 500

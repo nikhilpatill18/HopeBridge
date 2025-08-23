@@ -56,6 +56,7 @@ app.register_blueprint(health_tips, url_prefix='/api/v1')
 import models
 
 with app.app_context(): 
+    # db.session.query(models.users_models.User).delete()
     # db.session.query(models.roles_models.Role).delete()
     # role1=Role(id=1,name="Donor")
     # role2=Role(id=2,name="Receiver")

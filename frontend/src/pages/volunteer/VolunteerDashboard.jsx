@@ -140,7 +140,7 @@ export default function VolunteerDashboard() {
       const response=await axios.get('http://127.0.0.1:5000/api/v1/auth/certificate',{headers:{
         'Authorization':`Bearer ${localStorage.getItem('accessToken')}`
       }})
-      console.log(response);
+      console.log(response ,"data");
       
       if(response.status==200){
         setcertificate( response.data.data)

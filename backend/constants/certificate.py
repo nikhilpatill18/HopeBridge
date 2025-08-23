@@ -217,7 +217,7 @@ def check_donor_certificate(user):
         donor_id=user.id, status="inactive"
     ).count()
 
-    if donation_count > 0 and donation_count % 5 == 0:
+    if donation_count > 0 and donation_count % 1 == 0:
         title = f"For completing {donation_count} food donations"
         cert_url = generate_certificate_image(user, title)
         cert = Certificate(user_id=user.id, title=title, url=cert_url)
@@ -231,7 +231,7 @@ def check_volunteer_certificate(user):
         volunteer_id=user.id, status="delivered"
     ).count()
 
-    if delivery_count > 0 and delivery_count % 5 == 0:
+    if delivery_count > 0 and delivery_count % 1 == 0:
         title = f"For completing {delivery_count} food deliveries"
         cert_url = generate_certificate_image(user, title)
         cert = Certificate(user_id=user.id, title=title, url=cert_url)
