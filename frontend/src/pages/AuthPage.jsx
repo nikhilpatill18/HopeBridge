@@ -33,6 +33,10 @@ export default function AuthPage() {
         navigate('/dashboard')
       }
     } catch (error) {
+      if(error.response.status==403){
+        navigate('/verify-email')
+      }
+      navigate('/auth')      
       toast.error('something Please try again')
     }
   }
